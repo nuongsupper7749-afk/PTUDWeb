@@ -1,0 +1,24 @@
+@model CongChua.Models.Room
+@{
+    ViewData["Title"] = $"Sửa phòng {Model.RoomNumber}";
+    var buildings = ViewBag.Buildings as List<CongChua.Models.Building> ?? new();
+    var floors = ViewBag.Floors as List<CongChua.Models.Floor> ?? new();
+    var roomTypes = ViewBag.RoomTypes as List<CongChua.Models.RoomType> ?? new();
+}
+<div class="hms-card" style="max-width:720px">
+    <div class="hms-card-head"><h3>Chỉnh sửa phòng @Model.RoomNumber</h3><a asp-action="Index" class="btn-xs btn-soft">← Quay lại</a></div>
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="RoomId" />
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Số phòng *</label><input asp-for="RoomNumber" required /></div>
+            <div class="hms-field"><label>Tòa nhà</label><select asp-for="BuildingId">@foreach (var b in buildings){<option value="@b.BuildingId">@b.Name</option>}</select></div>
+            <div class="hms-field"><label>Tầng</label><select asp-for="FloorId">@foreach (var f in floors){<option value="@f.FloorId">@f.Name</option>}</select></div>
+            <div class="hms-field"><label>Hạng phòng</label><select asp-for="RoomTypeId">@foreach (var rt in roomTypes){<option value="@rt.RoomTypeId">@rt.Name</option>}</select></div>
+            <div class="hms-field"><label>Trạng thái</label><select asp-for="Status">@foreach (var s in new[] { "Available","Occupied","Reserved","Dirty","Cleaning","Maintenance" }){<option value="@s">@Function.RoomStatusMeta(s).Label</option>}</select></div>
+            <div class="hms-field"><label>Nhân viên buồng phòng</label><input asp-for="HousekeepingStaff" /></div>
+        </div>
+        <div class="hms-field" style="margin-bottom:14px"><label>Ghi chú</label><input asp-for="Notes" /></div>
+        <button type="submit" class="btn-xs btn-navy" style="padding:9px 20px">Lưu thay đổi</button>
+    </form>
+</div>

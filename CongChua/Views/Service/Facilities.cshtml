@@ -1,0 +1,31 @@
+@model List<CongChua.Models.Service>
+@{
+    ViewData["Title"] = "Tiện ích & Nghỉ dưỡng";
+}
+<main class="flex-1 py-16">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-12">
+        <div class="max-w-2xl">
+            <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Tiện ích đẳng cấp 5 sao</span>
+            <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface mt-2">Trải nghiệm thư giãn toàn diện</h1>
+        </div>
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            var f = Model[i];
+            var reverse = i % 2 == 1;
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 rounded-md overflow-hidden border border-light-outline-variant @(reverse ? "lg:order-2" : "")">
+                    <img src="@f.ImageUrl" alt="@f.Name" class="w-full h-80 object-cover" />
+                </div>
+                <div class="lg:col-span-5 flex flex-col gap-4 @(reverse ? "lg:order-1" : "")">
+                    <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">@f.Location • @f.OpeningHours</span>
+                    <h2 class="font-headline text-headline-md text-light-on-surface">@f.Name</h2>
+                    <p class="font-body text-body-md text-light-on-surface-variant">@f.Description</p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <a asp-controller="Service" asp-action="RestaurantDetails" asp-route-id="@f.ServiceId" class="inline-flex px-5 py-2.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-md uppercase tracking-wider">Đặt lịch &amp; Đặt cọc</a>
+                        <a asp-controller="Home" asp-action="Contact" class="inline-flex px-5 py-2.5 border border-light-outline-variant text-light-primary rounded-sm font-label text-label-md uppercase tracking-wider">Tư vấn chi tiết</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</main>

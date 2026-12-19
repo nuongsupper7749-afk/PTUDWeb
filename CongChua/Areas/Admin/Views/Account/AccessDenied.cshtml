@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập (403)";
+    var isManager = User.IsInRole("Admin") || User.IsInRole("Manager");
+    var roleLabel = User.IsInRole("Admin") ? "Admin (Quản trị hệ thống)"
+        : User.IsInRole("Manager") ? "Manager (Quản lý khách sạn)"
+        : "Staff (Lễ tân / Vận hành)";
+    var homeCtrl = isManager ? "Home" : "FrontOffice";
+    var deniedPath = ViewBag.DeniedPath as string;
+}
+
+<div class="hms-card" style="max-width:600px;margin:40px auto;text-align:center;padding:36px 28px">
+    <div style="width:68px;height:68px;border-radius:50%;background:#fee2e2;color:#b91c1c;display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px">
+        <i class="fa-solid fa-shield-halved"></i>
+    </div>
+    <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:22px;color:#001326;margin-bottom:8px">
+        Truy cập bị từ chối (403)
+    </h3>
+    <p style="font-size:13.5px;color:#5c574d;line-height:1.65;margin-bottom:14px">
+        Tài khoản hiện tại của bạn thuộc vai trò <strong>@roleLabel</strong>, không được phân quyền truy cập chức năng này trong hệ thống <strong>Công Chúa HMS</strong>.
+    </p>
+    @if (!string.IsNullOrWhiteSpace(deniedPath))
+    {
+        <div style="display:inline-block;background:#faf6f0;border:1px solid #e6dfd3;border-radius:8px;padding:6px 14px;font-size:12.5px;color:#765934;margin-bottom:20px">
+            Đường dẫn yêu cầu: <code>@deniedPath</code>
+        </div>
+    }
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px">
+        <a asp-area="Admin" asp-controller="@homeCtrl" asp-action="Index" class="btn-xs btn-navy" style="padding:9px 16px;font-size:13px">
+            <i class="fa-solid fa-arrow-left"></i> Quay về khu vực làm việc của tôi
+        </a>
+        <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post" style="margin:0">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-xs btn-soft" style="padding:9px 16px;font-size:13px">
+                <i class="fa-solid fa-right-from-bracket"></i> Đăng nhập tài khoản khác
+            </button>
+        </form>
+    </div>
+</div>

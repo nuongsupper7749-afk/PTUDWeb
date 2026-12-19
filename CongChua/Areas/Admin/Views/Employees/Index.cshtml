@@ -1,0 +1,41 @@
+@model List<CongChua.Models.Employee>
+@{
+    ViewData["Title"] = "Quản trị Nhân sự";
+    var depts = ViewBag.Departments as List<CongChua.Models.Department> ?? new();
+}
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Danh sách nhân sự Khách sạn Công Chúa (@Model.Count)</h3></div>
+    <div class="hms-table-wrap">
+        <table class="hms-table">
+            <thead><tr><th>Mã NV</th><th>Họ và tên</th><th>Bộ phận / Chức vụ</th><th>Liên hệ</th><th>Địa chỉ</th><th>Lương cơ bản</th><th>Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td><strong>@e.EmployeeCode</strong></td>
+                        <td><strong>@e.FullName</strong></td>
+                        <td>@e.Department?.Name<br/><small style="color:#765934">@e.Position</small></td>
+                        <td>@e.Email<br/><small>@e.Phone</small></td>
+                        <td>@e.Address</td>
+                        <td>@Function.FormatVnd(e.BaseSalary)</td>
+                        <td><form asp-action="Delete" method="post" onsubmit="return confirm('Xóa nhân sự này?')">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@e.EmployeeId" /><button type="submit" class="btn-xs btn-danger-soft">Xóa</button></form></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Thêm nhân sự mới</h3></div>
+    <form asp-action="Create" method="post">@Html.AntiForgeryToken()
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Họ và tên *</label><input name="FullName" required /></div>
+            <div class="hms-field"><label>Bộ phận</label><select name="DepartmentId">@foreach (var d in depts){<option value="@d.DepartmentId">@d.Name</option>}</select></div>
+            <div class="hms-field"><label>Chức vụ *</label><input name="Position" required /></div>
+            <div class="hms-field"><label>Email *</label><input name="Email" type="email" placeholder="ten@congchuahotel.vn" required /></div>
+            <div class="hms-field"><label>Số điện thoại</label><input name="Phone" /></div>
+            <div class="hms-field"><label>Lương cơ bản</label><input name="BaseSalary" type="number" value="15000000" /></div>
+        </div>
+        <button type="submit" class="btn-xs btn-navy">Thêm nhân sự</button>
+    </form>
+</div>

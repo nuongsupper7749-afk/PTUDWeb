@@ -1,0 +1,127 @@
+@model CongChua.Models.AdminDashboardVm
+@{
+    ViewData["Title"] = "Bảng điều khiển (Dashboard)";
+    var occupancy = Model.TotalRooms > 0 ? Math.Round((double)Model.OccupiedRooms * 100 / Model.TotalRooms, 1) : 0;
+}
+
+<div class="page-title-block" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+    <div>
+        <h2 style="font-size:24px;margin-bottom:4px">Tổng quan Khách sạn Công Chúa 5★</h2>
+        <p style="color:#5c574d;font-size:13px">Dữ liệu vận hành trực tiếp từ hệ thống đặt phòng, buồng phòng và tài chính.</p>
+    </div>
+    <div class="hms-actions">
+        <a asp-controller="Reservations" asp-action="Index" class="btn-xs btn-navy"><i class="fa-solid fa-calendar-check"></i> Xử lý đơn (@Model.PendingBookings chờ)</a>
+        <a asp-controller="Rooms" asp-action="Create" class="btn-xs btn-gold"><i class="fa-solid fa-plus"></i> Thêm phòng</a>
+    </div>
+</div>
+
+<div class="hms-grid-4">
+    <div class="hms-kpi">
+        <div class="hms-kpi-icon"><i class="fa-solid fa-bed"></i></div>
+        <div><div class="hms-kpi-label">Phòng sẵn sàng / Tổng</div><div class="hms-kpi-val">@Model.AvailableRooms / @Model.TotalRooms</div></div>
+    </div>
+    <div class="hms-kpi">
+        <div class="hms-kpi-icon"><i class="fa-solid fa-key"></i></div>
+        <div><div class="hms-kpi-label">Công suất lấp đầy</div><div class="hms-kpi-val">@occupancy% (@Model.OccupiedRooms phòng)</div></div>
+    </div>
+    <div class="hms-kpi">
+        <div class="hms-kpi-icon"><i class="fa-solid fa-clock"></i></div>
+        <div><div class="hms-kpi-label">Đơn chờ xác nhận</div><div class="hms-kpi-val">@Model.PendingBookings đơn</div></div>
+    </div>
+    <div class="hms-kpi">
+        <div class="hms-kpi-icon"><i class="fa-solid fa-coins"></i></div>
+        <div><div class="hms-kpi-label">Tổng doanh thu ghi nhận</div><div class="hms-kpi-val">@Function.FormatVnd(Model.TotalRevenue)</div></div>
+    </div>
+</div>
+
+<div class="hms-grid-2">
+    <div class="hms-card">
+        <div class="hms-card-head">
+            <h3>Doanh thu theo hạng phòng</h3>
+            <a asp-controller="Revenue" asp-action="Index" class="btn-xs btn-soft">Chi tiết →</a>
+        </div>
+        <canvas id="revenueChart" height="160"></canvas>
+    </div>
+
+    <div class="hms-card">
+        <div class="hms-card-head">
+            <h3>Sơ đồ trạng thái phòng (@Model.TotalRooms)</h3>
+            <a asp-controller="FrontOffice" asp-action="Index" class="btn-xs btn-soft">Tiền sảnh →</a>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px">
+            @foreach (var r in Model.Rooms)
+            {
+                var meta = Function.RoomStatusMeta(r.Status);
+                <a asp-controller="Rooms" asp-action="Details" asp-route-id="@r.RoomId"
+                   style="text-decoration:none;border:1px solid #e6dfd3;border-radius:10px;padding:10px 8px;text-align:center;background:#faf6f0">
+                    <div style="font-weight:700;color:#001326;font-size:13.5px">@r.RoomNumber</div>
+                    <div style="font-size:10.5px;color:#5c574d;margin:2px 0">@r.RoomType?.Category</div>
+                    <span class="hms-badge @meta.CssClass" style="font-size:10px;padding:2px 6px">@meta.Label</span>
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="hms-card">
+    <div class="hms-card-head">
+        <h3>Yêu cầu đặt phòng mới nhất</h3>
+        <a asp-controller="Reservations" asp-action="Index" class="btn-xs btn-soft">Xem tất cả (@Model.TotalBookings)</a>
+    </div>
+    <div class="hms-table-wrap">
+        <table class="hms-table">
+            <thead>
+                <tr><th>Mã đơn</th><th>Khách hàng</th><th>Hạng phòng</th><th>Lưu trú</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model.RecentBookings)
+                {
+                    var st = Function.BookingStatusMeta(b.Status);
+                    <tr>
+                        <td><strong>@b.BookingCode</strong></td>
+                        <td>@b.Guest?.FullName<br/><small style="color:#5c574d">@b.Guest?.Phone</small></td>
+                        <td>@string.Join(", ", b.BookingRooms.Select(x => $"{x.RoomType?.Name} ×{x.Quantity}"))</td>
+                        <td>@b.CheckInDate.ToString("dd/MM") → @b.CheckOutDate.ToString("dd/MM/yyyy")</td>
+                        <td><strong>@Function.FormatVnd(b.TotalAmount)</strong></td>
+                        <td><span class="hms-badge @st.CssClass">@st.Label</span></td>
+                        <td>
+                            <div class="hms-actions">
+                                <a asp-controller="Reservations" asp-action="Details" asp-route-id="@b.BookingId" class="btn-xs btn-soft">Chi tiết</a>
+                                @if (b.Status == "Pending")
+                                {
+                                    <form asp-controller="Reservations" asp-action="UpdateStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@b.BookingId" />
+                                        <input type="hidden" name="status" value="Confirmed" />
+                                        <button type="submit" class="btn-xs btn-navy">Xác nhận</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const ctx = document.getElementById('revenueChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartLabels)),
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartRevenues)),
+                    backgroundColor: ['#001326', '#8C6D46', '#14283D', '#C99C5E'],
+                    borderRadius: 8
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+    }
+</script>
+}

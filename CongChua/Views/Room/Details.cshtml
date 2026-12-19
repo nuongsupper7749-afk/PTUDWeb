@@ -1,0 +1,566 @@
+﻿
+@{
+    ViewData["Title"] = "Chi tiết phòng";
+}
+
+<main class="flex-1 py-12">
+
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-10">
+
+        <!-- Breadcrumb -->
+        <nav aria-label="Breadcrumb"
+             class="flex items-center gap-2 font-body text-body-sm text-light-on-surface-variant">
+
+            <a asp-area=""
+               asp-controller="Home"
+               asp-action="Index"
+               class="hover:text-light-primary">
+
+                Trang chủ
+
+            </a>
+
+            <span>/</span>
+
+            <a asp-area=""
+               asp-controller="Room"
+               asp-action="Index"
+               class="hover:text-light-primary">
+
+                Phòng nghỉ
+
+            </a>
+
+            <span>/</span>
+
+            <span class="text-light-primary">
+                Deluxe King River View
+            </span>
+
+        </nav>
+
+
+        <!-- Photo Album -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+            <!-- Hình ảnh chính -->
+            <div class="lg:col-span-8 rounded-md overflow-hidden border border-light-outline-variant">
+
+                <img id="main-room-photo"
+                     src="~/assets/img/room-deluxe-king.jpg"
+                     alt="Phòng Deluxe King River View"
+                     class="w-full h-[380px] lg:h-[460px] object-cover">
+
+            </div>
+
+
+            <!-- Hình ảnh phụ -->
+            <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-4">
+
+                <button type="button"
+                        onclick="changeRoomPhoto(this)"
+                        class="rounded-md overflow-hidden border border-light-outline-variant h-44 lg:h-[222px]">
+
+                    <img src="~/assets/img/room-deluxe-king.jpg"
+                         alt="Góc nhìn giường King"
+                         class="w-full h-full object-cover">
+
+                </button>
+
+                <button type="button"
+                        onclick="changeRoomPhoto(this)"
+                        class="rounded-md overflow-hidden border border-light-outline-variant h-44 lg:h-[222px]">
+
+                    <img src="~/assets/img/room-junior-suite.jpg"
+                         alt="Khu vực thư giãn"
+                         class="w-full h-full object-cover">
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- Room Info + Booking Sidebar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+
+            <!-- Thông tin phòng -->
+            <div class="lg:col-span-8 flex flex-col gap-8">
+
+                <div class="flex flex-col gap-3">
+
+                    <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">
+                        Hạng phòng tiêu chuẩn 5 sao
+                    </span>
+
+                    <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface">
+                        Deluxe King River View
+                    </h1>
+
+
+                    <!-- Thông số phòng -->
+                    <div class="flex flex-wrap gap-6 pt-2 font-body text-body-md text-light-on-surface-variant">
+
+                        <span class="flex items-center gap-2">
+
+                            <span class="material-symbols-outlined text-light-secondary">
+                                square_foot
+                            </span>
+
+                            42 m²
+
+                        </span>
+
+                        <span class="flex items-center gap-2">
+
+                            <span class="material-symbols-outlined text-light-secondary">
+                                group
+                            </span>
+
+                            2 người lớn, 1 trẻ em
+
+                        </span>
+
+                        <span class="flex items-center gap-2">
+
+                            <span class="material-symbols-outlined text-light-secondary">
+                                bed
+                            </span>
+
+                            1 giường King (2m × 2m)
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- Mô tả phòng -->
+                    <p class="font-body text-body-lg text-light-on-surface-variant mt-2 text-pretty">
+
+                        Sở hữu tầm nhìn toàn cảnh dòng sông Lam thơ mộng,
+                        phòng Deluxe King kết hợp hài hòa giữa nội thất
+                        gỗ sồi tự nhiên, đá cẩm thạch màu be và hệ thống
+                        cửa kính cách âm chuẩn quốc tế.
+
+                    </p>
+
+                </div>
+
+
+                <!-- Room Amenities -->
+                <div class="pt-6 border-t border-light-outline-variant flex flex-col gap-4">
+
+                    <h2 class="font-headline text-headline-md text-light-on-surface">
+                        Tiện nghi trong phòng
+                    </h2>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 font-body text-body-md text-light-on-surface-variant">
+
+                        <!-- Wifi -->
+                        <span class="flex items-center gap-2">
+
+                            <span class="material-symbols-outlined text-light-secondary">
+                                wifi
+                            </span>
+
+                            Wi-Fi tốc độ cao
+
+                        </span>
+
+
+                        <!-- Smart TV -->
+                        <span class="flex items-center gap-2">
+
+                            <span class="material-symbols-outlined text-light-secondary">
+                                tv
+                            </span>
+
+                            Smart TV 55 inch
+
+                        </span>
+
+
+                        <!-- Máy pha cà phê -->
+                        <span class="flex items-center gap-2">
+
+                            <span class="material-symbols-outlined text-light-secondary">
+                                coffee_maker
+                            </span>
+
+                            Máy pha cà phê
+
+                        </span>
+
+
+                        <!-- Bồn tắm -->
+                        <span class="flex items-center gap-2">
+
+                            <span class="material-symbols-outlined text-light-secondary">
+                                bathtub
+                            </span>
+
+                            Bồn tắm đá cẩm thạch
+
+                        </span>
+
+
+                        <!-- Két sắt -->
+                        <span class="flex items-center gap-2">
+
+                            <span class="material-symbols-outlined text-light-secondary">
+                                lock
+                            </span>
+
+                            Két sắt điện tử
+
+                        </span>
+
+
+                        <!-- Điều hòa -->
+                        <span class="flex items-center gap-2">
+
+                            <span class="material-symbols-outlined text-light-secondary">
+                                ac_unit
+                            </span>
+
+                            Điều hòa hai chiều
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Check-in / Check-out Policies -->
+                <div class="pt-6 border-t border-light-outline-variant flex flex-col gap-4">
+
+                    <h2 class="font-headline text-headline-md text-light-on-surface">
+                        Chính sách nhận &amp; trả phòng
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-light-surface-container-low p-5 rounded-md border border-light-outline-variant">
+
+                        <!-- Nhận phòng -->
+                        <div>
+
+                            <span class="font-label text-label-md text-light-secondary uppercase">
+                                Nhận phòng
+                            </span>
+
+                            <p class="font-mono text-mono-md text-light-on-surface mt-1">
+                                Từ 14:00
+                            </p>
+
+                        </div>
+
+
+                        <!-- Trả phòng -->
+                        <div>
+
+                            <span class="font-label text-label-md text-light-secondary uppercase">
+                                Trả phòng
+                            </span>
+
+                            <p class="font-mono text-mono-md text-light-on-surface mt-1">
+                                Trước 12:00
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Booking Sidebar -->
+            <aside class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-5 sticky top-24">
+
+                <!-- Giá phòng -->
+                <div class="pb-4 border-b border-light-outline-variant flex items-baseline justify-between">
+
+                    <span class="font-body text-body-sm text-light-on-surface-variant">
+                        Giá tham khảo
+                    </span>
+
+                    <span class="font-mono text-title-lg text-light-primary tabular-nums">
+
+                        3.850.000 ₫
+
+                        <span class="font-body text-body-sm text-light-on-surface-variant">
+                            / đêm
+                        </span>
+
+                    </span>
+
+                </div>
+
+
+                <!-- Form đặt phòng -->
+                <form asp-area=""
+                      asp-controller="Booking"
+                      asp-action="Index"
+                      method="get"
+                      class="flex flex-col gap-4">
+
+                    <!-- Mã phòng tạm thời -->
+                    <input type="hidden"
+                           name="roomId"
+                           value="1">
+
+
+                    <!-- Ngày nhận phòng -->
+                    <label class="flex flex-col gap-1">
+
+                        <span class="font-label text-label-md text-light-on-surface-variant uppercase">
+                            Ngày nhận phòng
+                        </span>
+
+                        <input type="date"
+                               id="room-checkin"
+                               name="checkin"
+                               value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               required
+                               class="px-3 py-2 bg-light-surface border border-light-outline-variant rounded-sm font-mono text-mono-md">
+
+                    </label>
+
+
+                    <!-- Ngày trả phòng -->
+                    <label class="flex flex-col gap-1">
+
+                        <span class="font-label text-label-md text-light-on-surface-variant uppercase">
+                            Ngày trả phòng
+                        </span>
+
+                        <input type="date"
+                               id="room-checkout"
+                               name="checkout"
+                               value="@DateTime.Today.AddDays(2).ToString("yyyy-MM-dd")"
+                               min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")"
+                               required
+                               class="px-3 py-2 bg-light-surface border border-light-outline-variant rounded-sm font-mono text-mono-md">
+
+                    </label>
+
+
+                    <!-- Số khách -->
+                    <label class="flex flex-col gap-1">
+
+                        <span class="font-label text-label-md text-light-on-surface-variant uppercase">
+                            Số khách
+                        </span>
+
+                        <select name="guests"
+                                class="px-3 py-2 bg-light-surface border border-light-outline-variant rounded-sm font-body text-body-md">
+
+                            <option value="2">
+                                2 người lớn
+                            </option>
+
+                            <option value="3">
+                                2 người lớn, 1 trẻ em
+                            </option>
+
+                        </select>
+
+                    </label>
+
+
+                    <!-- Nút đặt phòng -->
+                    <button type="submit"
+                            class="w-full py-3 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider hover:bg-light-primary-container">
+
+                        Đặt phòng này
+
+                    </button>
+
+                </form>
+
+            </aside>
+
+        </div>
+
+
+        <!-- Similar Rooms -->
+        <section class="pt-8 border-t border-light-outline-variant flex flex-col gap-6">
+
+            <h2 class="font-headline text-headline-md text-light-on-surface">
+                Các phòng tương tự
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+
+                <!-- Executive Twin City View -->
+                <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col sm:flex-row">
+
+                    <img src="~/assets/img/room-executive-twin.jpg"
+                         alt="Executive Twin City View"
+                         class="w-full sm:w-48 h-48 object-cover">
+
+                    <div class="p-5 flex flex-col justify-between gap-3 flex-1">
+
+                        <div>
+
+                            <h3 class="font-headline text-headline-sm text-light-on-surface">
+                                Executive Twin City View
+                            </h3>
+
+                            <p class="font-body text-body-sm text-light-secondary">
+                                48 m² • 2 giường đơn
+                            </p>
+
+                        </div>
+
+                        <div class="flex items-center justify-between">
+
+                            <span class="font-mono text-mono-md text-light-primary">
+                                4.450.000 ₫
+                            </span>
+
+                            <a asp-area=""
+                               asp-controller="Room"
+                               asp-action="Details"
+                               asp-route-id="2"
+                               class="font-label text-label-lg text-light-primary underline">
+
+                                Xem chi tiết
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- Công Chúa Junior Suite -->
+                <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col sm:flex-row">
+
+                    <img src="~/assets/img/room-junior-suite.jpg"
+                         alt="Công Chúa Junior Suite"
+                         class="w-full sm:w-48 h-48 object-cover">
+
+                    <div class="p-5 flex flex-col justify-between gap-3 flex-1">
+
+                        <div>
+
+                            <h3 class="font-headline text-headline-sm text-light-on-surface">
+                                Công Chúa Junior Suite
+                            </h3>
+
+                            <p class="font-body text-body-sm text-light-secondary">
+                                68 m² • Phòng khách riêng
+                            </p>
+
+                        </div>
+
+                        <div class="flex items-center justify-between">
+
+                            <span class="font-mono text-mono-md text-light-primary">
+                                6.900.000 ₫
+                            </span>
+
+                            <a asp-area=""
+                               asp-controller="Room"
+                               asp-action="Details"
+                               asp-route-id="3"
+                               class="font-label text-label-lg text-light-primary underline">
+
+                                Xem chi tiết
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+@section Scripts {
+
+    <script>
+
+        // Thay đổi hình ảnh chính của phòng
+        function changeRoomPhoto(button) {
+
+            const selectedPhoto = button.querySelector("img");
+
+            const mainPhoto =
+                document.getElementById("main-room-photo");
+
+            if (selectedPhoto && mainPhoto) {
+
+                mainPhoto.src = selectedPhoto.src;
+
+                mainPhoto.alt = selectedPhoto.alt;
+
+            }
+
+        }
+
+
+        // Kiểm tra ngày nhận và trả phòng
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const checkin =
+                document.getElementById("room-checkin");
+
+            const checkout =
+                document.getElementById("room-checkout");
+
+            function updateCheckoutDate() {
+
+                if (!checkin.value) {
+                    return;
+                }
+
+                const nextDay = new Date(
+                    checkin.value + "T00:00:00Z"
+                );
+
+                nextDay.setUTCDate(
+                    nextDay.getUTCDate() + 1
+                );
+
+                const minCheckout =
+                    nextDay.toISOString().split("T")[0];
+
+                checkout.min = minCheckout;
+
+                if (!checkout.value ||
+                    checkout.value < minCheckout) {
+
+                    checkout.value = minCheckout;
+
+                }
+
+            }
+
+            checkin.addEventListener(
+                "change",
+                updateCheckoutDate
+            );
+
+            updateCheckoutDate();
+
+        });
+
+    </script>
+
+}

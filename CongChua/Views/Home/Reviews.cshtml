@@ -1,0 +1,75 @@
+@model List<CongChua.Models.Review>
+@{
+    ViewData["Title"] = "Đánh giá khách hàng";
+    var avg = Model.Any() ? Model.Average(r => r.Rating) : 5.0;
+    var roomTypes = ViewBag.RoomTypes as List<string> ?? new List<string> { "Deluxe King River View", "Executive Twin City View", "Công Chúa Junior Suite", "Presidential Suite" };
+}
+<main class="flex-1 py-16">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-8 flex flex-col gap-6">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Trải nghiệm thực tế</span>
+                    <h1 class="font-display text-display-md-mobile text-light-primary mt-1">Đánh giá từ khách lưu trú</h1>
+                </div>
+                <div class="px-4 py-2 bg-light-surface-container-lowest border border-light-outline-variant rounded-sm">
+                    <strong class="font-mono text-headline-sm text-light-primary">@avg.ToString("0.0") / 5.0 ★</strong>
+                    <span class="text-body-sm text-light-on-surface-variant ml-2">(@Model.Count đánh giá)</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-4">
+                @foreach (var r in Model)
+                {
+                    <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1 text-light-secondary">
+                                @for (int i = 0; i < r.Rating; i++)
+                                {
+                                    <span class="material-symbols-outlined text-title-md" style="font-variation-settings:'FILL' 1;">star</span>
+                                }
+                            </div>
+                            <span class="text-body-sm text-light-on-surface-variant">@r.CreatedAt.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <p class="font-body text-body-md text-light-on-surface">“@r.Comment”</p>
+                        <div class="text-body-sm text-light-on-surface-variant pt-2 border-t border-light-outline-variant">
+                            <strong class="text-light-on-surface">@r.GuestName</strong> • @r.Location • Hạng phòng: @r.RoomStayed
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+
+        <form asp-action="Reviews" method="post" class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4 sticky top-24">
+            @Html.AntiForgeryToken()
+            <h2 class="font-headline text-headline-sm text-light-primary">Chia sẻ trải nghiệm</h2>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md uppercase text-light-on-surface-variant">Họ và tên *</span>
+                <input name="guestName" required class="px-3.5 py-2 bg-light-surface border border-light-outline-variant rounded-sm" />
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md uppercase text-light-on-surface-variant">Đến từ</span>
+                <input name="location" placeholder="Hà Nội, TP.HCM..." class="px-3.5 py-2 bg-light-surface border border-light-outline-variant rounded-sm" />
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md uppercase text-light-on-surface-variant">Hạng phòng đã lưu trú</span>
+                <select name="roomStayed" class="px-3.5 py-2 bg-light-surface border border-light-outline-variant rounded-sm">
+                    @foreach (var rt in roomTypes) { <option value="@rt">@rt</option> }
+                </select>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md uppercase text-light-on-surface-variant">Đánh giá sao</span>
+                <select name="rating" class="px-3.5 py-2 bg-light-surface border border-light-outline-variant rounded-sm">
+                    <option value="5">5 sao — Tuyệt vời</option>
+                    <option value="4">4 sao — Rất hài lòng</option>
+                    <option value="3">3 sao — Khá tốt</option>
+                </select>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md uppercase text-light-on-surface-variant">Nhận xét *</span>
+                <textarea name="comment" rows="4" required class="px-3.5 py-2 bg-light-surface border border-light-outline-variant rounded-sm"></textarea>
+            </label>
+            <button type="submit" class="w-full py-3 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase">Gửi đánh giá</button>
+        </form>
+    </div>
+</main>

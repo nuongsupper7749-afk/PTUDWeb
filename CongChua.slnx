@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CongChua/CongChua.csproj" />
+  <Project Path="MoMoMockGateway/MoMoMockGateway.csproj" />
+  <Project Path="CongChua.Tests/CongChua.Tests.csproj" />
+</Solution>

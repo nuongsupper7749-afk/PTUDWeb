@@ -1,0 +1,23 @@
+@model List<CongChua.Models.Payment>
+@{
+    ViewData["Title"] = "Kế toán, Dòng tiền & Quỹ lương";
+    var employees = ViewBag.Employees as List<CongChua.Models.Employee> ?? new();
+}
+<div class="hms-grid-4">
+    <div class="hms-kpi"><div class="hms-kpi-icon"><i class="fa-solid fa-wallet"></i></div><div><div class="hms-kpi-label">Tổng đã thực thu</div><div class="hms-kpi-val">@Function.FormatVnd((decimal)ViewBag.TotalCollected)</div></div></div>
+    <div class="hms-kpi"><div class="hms-kpi-icon"><i class="fa-solid fa-file-invoice"></i></div><div><div class="hms-kpi-label">Công nợ phải thu</div><div class="hms-kpi-val">@Function.FormatVnd((decimal)ViewBag.TotalReceivable)</div></div></div>
+    <div class="hms-kpi"><div class="hms-kpi-icon"><i class="fa-solid fa-users"></i></div><div><div class="hms-kpi-label">Quỹ lương hàng tháng</div><div class="hms-kpi-val">@Function.FormatVnd((decimal)ViewBag.MonthlyPayroll)</div></div></div>
+</div>
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Sổ nhật ký thu tiền (@Model.Count giao dịch)</h3></div>
+    <table class="hms-table">
+        <thead><tr><th>Mã GD</th><th>Hóa đơn</th><th>Khách hàng</th><th>Phương thức</th><th>Trạng thái</th><th>Số tiền</th><th>Ngày thu</th></tr></thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                var pm = Function.PaymentStatusMeta(p.Status);
+                <tr><td>@p.TransactionRef</td><td>@p.Invoice?.InvoiceCode</td><td>@p.Invoice?.Booking?.Guest?.FullName</td><td>@p.PaymentMethod</td><td><span class="hms-badge @pm.CssClass">@pm.Label</span></td><td><strong>@Function.FormatVnd(p.Amount)</strong></td><td>@p.PaidAt.ToString("dd/MM/yyyy HH:mm")</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

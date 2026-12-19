@@ -1,0 +1,29 @@
+@model CongChua.Models.Offer
+@using CongChua.Utilities
+@{
+    ViewData["Title"] = Model.Title;
+}
+<main class="flex-1">
+    <section class="relative min-h-[340px] flex items-end bg-light-primary overflow-hidden">
+        <img src="@Model.ImageUrl" alt="@Model.Title" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-light-scrim/55"></div>
+        <div class="relative z-10 max-w-5xl mx-auto w-full px-gutter-md lg:px-gutter-lg py-14">
+            <span class="font-label text-label-md text-light-secondary-container uppercase tracking-widest">@Model.Badge • Mã ưu đãi: @Model.PromoCode</span>
+            <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-primary mt-2">@Model.Title</h1>
+        </div>
+    </section>
+    <section class="py-14">
+        <div class="max-w-5xl mx-auto px-gutter-md lg:px-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-8 flex flex-col gap-6">
+            <p class="font-body text-body-lg text-light-on-surface">@Model.Summary</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">@Model.Details</p>
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-light-outline-variant">
+                <div>
+                    <span class="text-body-sm text-light-on-surface-variant block">Giá ưu đãi chỉ từ</span>
+                    <strong class="font-mono text-headline-sm text-light-primary">@Function.FormatVnd(Model.PriceFrom)</strong>
+                    <span class="text-body-sm text-light-on-surface-variant ml-2">(Áp dụng đến @Model.ValidUntil.ToString("dd/MM/yyyy"))</span>
+                </div>
+                <a asp-controller="Booking" asp-action="Index" class="px-7 py-3 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider">Đặt gói ưu đãi này</a>
+            </div>
+        </div>
+    </section>
+</main>

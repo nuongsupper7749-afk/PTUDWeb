@@ -1,0 +1,43 @@
+@model List<CongChua.Models.User>
+@{
+    ViewData["Title"] = "Quản lý Tài khoản";
+    var roles = ViewBag.Roles as List<CongChua.Models.Role> ?? new();
+}
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Danh sách tài khoản hệ thống (@Model.Count)</h3></div>
+    <table class="hms-table">
+        <thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập cuối</th><th>Thao tác</th></tr></thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td><strong>@u.Username</strong></td>
+                    <td>@u.FullName</td>
+                    <td>@u.Email</td>
+                    <td>@string.Join(", ", u.UserRoles.Select(r => r.Role?.Name))</td>
+                    <td><span class="hms-badge @(u.IsActive ? "badge-success" : "badge-danger")">@(u.IsActive ? "Hoạt động" : "Đã khóa")</span></td>
+                    <td>@(u.LastLoginAt?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                    <td>
+                        @if (u.Username != "admin")
+                        {
+                            <form asp-action="ToggleActive" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@u.UserId" /><button type="submit" class="btn-xs btn-soft">@(u.IsActive ? "Khóa" : "Mở khóa")</button></form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Tạo tài khoản mới</h3></div>
+    <form asp-action="Create" method="post">@Html.AntiForgeryToken()
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Username *</label><input name="username" required /></div>
+            <div class="hms-field"><label>Email *</label><input name="email" type="email" placeholder="user@congchuahotel.vn" required /></div>
+            <div class="hms-field"><label>Họ và tên *</label><input name="fullName" required /></div>
+            <div class="hms-field"><label>Mật khẩu *</label><input name="password" type="password" required /></div>
+            <div class="hms-field"><label>Vai trò</label><select name="roleId">@foreach (var r in roles){<option value="@r.RoleId">@r.Name</option>}</select></div>
+        </div>
+        <button type="submit" class="btn-xs btn-navy">Tạo tài khoản</button>
+    </form>
+</div>

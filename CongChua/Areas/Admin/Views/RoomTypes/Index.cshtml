@@ -1,0 +1,33 @@
+@model List<CongChua.Models.RoomType>
+@{ ViewData["Title"] = "Hạng phòng & Bảng giá"; }
+<div class="hms-card">
+    <div class="hms-card-head">
+        <h3>Hạng phòng Khách sạn Công Chúa (@Model.Count)</h3>
+        <a asp-action="Create" class="btn-xs btn-navy"><i class="fa-solid fa-plus"></i> Thêm hạng phòng</a>
+    </div>
+    <div class="hms-table-wrap">
+        <table class="hms-table">
+            <thead><tr><th>Ảnh</th><th>Mã / Tên hạng phòng</th><th>Phân khúc</th><th>Diện tích / Sức chứa</th><th>Giá tiêu chuẩn</th><th>Giá cuối tuần</th><th>Số phòng</th><th>Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var rt in Model)
+                {
+                    <tr>
+                        <td><img src="@rt.ImageUrl" alt="@rt.Name" style="width:72px;height:48px;object-fit:cover;border-radius:6px" /></td>
+                        <td><strong>@rt.Name</strong><br/><small style="color:#5c574d">@rt.Code • @rt.ViewType</small></td>
+                        <td>@rt.Category</td>
+                        <td>@rt.AreaSqm m² • @rt.MaxAdults NL, @rt.MaxChildren TE</td>
+                        <td><strong>@Function.FormatVnd(rt.BasePrice)</strong></td>
+                        <td>@Function.FormatVnd(rt.WeekendPrice)</td>
+                        <td>@rt.Rooms.Count phòng</td>
+                        <td>
+                            <div class="hms-actions">
+                                <a asp-action="Edit" asp-route-id="@rt.RoomTypeId" class="btn-xs btn-soft">Sửa</a>
+                                <form asp-action="Delete" method="post" onsubmit="return confirm('Xóa hạng phòng này?')">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@rt.RoomTypeId" /><button type="submit" class="btn-xs btn-danger-soft">Xóa</button></form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

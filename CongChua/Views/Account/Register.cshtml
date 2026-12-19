@@ -1,0 +1,51 @@
+@model CongChua.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký hội viên";
+}
+<main class="flex-1 py-16 flex items-center justify-center">
+    <div class="max-w-md w-full mx-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-8 shadow-sm flex flex-col gap-6">
+        <div class="text-center flex flex-col items-center gap-2">
+            <img src="~/Admin/img/cong-chua-mark.svg" alt="Công Chúa" class="w-12 h-12 rounded-sm" />
+            <h1 class="font-headline text-headline-md text-light-primary">Đăng ký hội viên</h1>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Nhận ngay 500 điểm chào mừng và ưu đãi đặt phòng trực tiếp</p>
+        </div>
+
+        <form asp-action="Register" method="post" class="flex flex-col gap-4">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="p-3 bg-red-50 border border-red-200 text-red-800 rounded-sm text-body-sm"></div>
+
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md uppercase text-light-on-surface-variant">Họ và tên *</span>
+                <input asp-for="FullName" required class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                <span asp-validation-for="FullName" class="text-red-600 text-xs"></span>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md uppercase text-light-on-surface-variant">Email *</span>
+                <input asp-for="Email" type="email" required class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                <span asp-validation-for="Email" class="text-red-600 text-xs"></span>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md uppercase text-light-on-surface-variant">Số điện thoại *</span>
+                <input asp-for="Phone" required class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm font-mono" />
+                <span asp-validation-for="Phone" class="text-red-600 text-xs"></span>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md uppercase text-light-on-surface-variant">Mật khẩu *</span>
+                <input asp-for="Password" type="password" required class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                <span asp-validation-for="Password" class="text-red-600 text-xs"></span>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md uppercase text-light-on-surface-variant">Xác nhận mật khẩu *</span>
+                <input asp-for="ConfirmPassword" type="password" required class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                <span asp-validation-for="ConfirmPassword" class="text-red-600 text-xs"></span>
+            </label>
+            <button type="submit" class="w-full py-3 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider hover:bg-light-primary-container">
+                Tạo tài khoản
+            </button>
+        </form>
+
+        <p class="text-center text-body-sm text-light-on-surface-variant">
+            Đã có tài khoản? <a asp-action="Login" class="text-light-secondary font-semibold hover:underline">Đăng nhập ngay</a>
+        </p>
+    </div>
+</main>

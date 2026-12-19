@@ -1,0 +1,153 @@
+/* ==========================================================================
+   KHÁCH SẠN CÔNG CHÚA — HMS PORTALS UNIFIED LUXURY THEME
+   Đồng bộ 100% với bản sắc website khách hàng Khách sạn Công Chúa 5★
+   Navy (#001326 / #14283D) · Vàng đồng (#8C6D46 / #E8C493) · Kem ngà (#FAF6F0)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap');
+
+body:not(.web-admin) {
+  --primary: #001326;
+  --primary-dark: #000b18;
+  --primary-light: #14283d;
+  --secondary: #8c6d46;
+  --secondary-soft: #f4ede3;
+  --accent-gold: #e8c493;
+  --bg: #faf6f0;
+  --surface: #ffffff;
+  --border: #e6dfd3;
+  --color-border: #e6dfd3;
+  --text: #1e1b15;
+  --text-muted: #5c574d;
+  --shadow: 0 3px 12px rgba(0, 19, 38, 0.05);
+  --shadow-lg: 0 14px 36px rgba(0, 19, 38, 0.12);
+}
+
+body:not(.web-admin) .sidebar {
+  background: linear-gradient(180deg, #001326 0%, #14283d 100%);
+  border-right: 1px solid rgba(232, 196, 147, 0.14);
+}
+body:not(.web-admin) .sidebar-backdrop {
+  background: rgba(0, 19, 38, 0.5);
+}
+body:not(.web-admin) .sidebar-brand {
+  border-bottom: 1px solid rgba(232, 196, 147, 0.16);
+}
+body:not(.web-admin) .brand-logo {
+  background: transparent;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+body:not(.web-admin) .brand-logo img {
+  width: 38px !important;
+  height: 38px !important;
+  object-fit: cover;
+  display: block;
+}
+body:not(.web-admin) .brand-text h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  letter-spacing: 0.2px;
+  color: #fff8f0;
+}
+body:not(.web-admin) .brand-text span {
+  color: #e8c493;
+  letter-spacing: 0.4px;
+}
+body:not(.web-admin) .nav-group-header {
+  color: rgba(232, 196, 147, 0.85);
+}
+body:not(.web-admin) .sidebar .nav-item {
+  color: rgba(255, 248, 240, 0.84);
+}
+body:not(.web-admin) .sidebar .nav-item:hover {
+  background: rgba(232, 196, 147, 0.1);
+  color: #ffffff;
+}
+body:not(.web-admin) .sidebar .nav-item.active {
+  background: rgba(232, 196, 147, 0.18);
+  color: #ffffff;
+  box-shadow: inset 3px 0 #e8c493;
+}
+body:not(.web-admin) .sidebar-footer {
+  border-top: 1px solid rgba(232, 196, 147, 0.16);
+  background: rgba(0, 11, 24, 0.35);
+}
+body:not(.web-admin) .sidebar-footer .profile-avatar {
+  background: linear-gradient(135deg, #fed6a7, #c99c5e) !important;
+  color: #001326 !important;
+  font-weight: 700;
+}
+body:not(.web-admin) #sidebarDeptScope {
+  color: #d6c3a5 !important;
+}
+
+body:not(.web-admin) .top-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e6dfd3;
+  box-shadow: 0 2px 10px rgba(0, 19, 38, 0.04);
+}
+body:not(.web-admin) .global-search input {
+  background: #faf6f0;
+  border-color: #e6dfd3;
+}
+body:not(.web-admin) .global-search input:focus {
+  background: #ffffff;
+  border-color: #8c6d46;
+}
+
+body:not(.web-admin) .card,
+body:not(.web-admin) .stat-card,
+body:not(.web-admin) .kpi-card {
+  background: #ffffff;
+  border-color: #e6dfd3;
+  border-radius: 0.85rem;
+  box-shadow: 0 4px 14px rgba(0, 19, 38, 0.045);
+}
+body:not(.web-admin) .page-title-block h2,
+body:not(.web-admin) .section-title,
+body:not(.web-admin) .modal-head h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: #001326;
+}
+body:not(.web-admin) table thead th {
+  background: #f4ede3;
+  color: #14283d;
+  border-bottom-color: #e6dfd3;
+}
+body:not(.web-admin) .btn-primary {
+  background: #001326;
+  border-color: #001326;
+  color: #ffffff;
+}
+body:not(.web-admin) .btn-primary:hover {
+  background: #14283d;
+  border-color: #14283d;
+}
+body:not(.web-admin) .btn-outline {
+  border-color: #d5c7b2;
+  color: #14283d;
+}
+body:not(.web-admin) .btn-outline:hover {
+  background: #f4ede3;
+  border-color: #8c6d46;
+  color: #001326;
+}
+body:not(.web-admin) .tab-btn.active,
+body:not(.web-admin) .sub-tab.active {
+  background: #001326;
+  color: #fff8f0;
+  border-color: #001326;
+}
+body:not(.web-admin) .sidebar :focus-visible {
+  outline: 2px solid #e8c493;
+  outline-offset: -2px;
+}
+.hotel-back a {
+  color: #765934;
+  font-weight: 700;
+}
+.hotel-back a:hover {
+  color: #001326;
+}

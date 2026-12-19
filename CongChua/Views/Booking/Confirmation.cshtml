@@ -1,0 +1,78 @@
+@model CongChua.Models.Booking?
+@using CongChua.Utilities
+@{
+    ViewData["Title"] = "Xác nhận đặt phòng";
+}
+<main class="flex-1 py-16">
+    <div class="max-w-3xl mx-auto px-gutter-md lg:px-gutter-lg">
+        @if (Model == null)
+        {
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-10 text-center flex flex-col items-center gap-4">
+                <span class="material-symbols-outlined text-5xl text-light-secondary">receipt_long</span>
+                <h1 class="font-headline text-headline-md">Chưa tìm thấy thông tin đặt phòng</h1>
+                <a asp-action="Index" class="px-6 py-3 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase">Đặt phòng ngay</a>
+            </div>
+        }
+        else
+        {
+            var meta = Function.BookingStatusMeta(Model.Status);
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-8 lg:p-10 flex flex-col gap-6 shadow-sm">
+                <div class="text-center flex flex-col items-center gap-3 pb-6 border-b border-light-outline-variant">
+                    <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-4xl">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md uppercase tracking-widest text-light-secondary">Bước 3 / 3 • Biên nhận đặt phòng</span>
+                    <h1 class="font-display text-display-md-mobile text-light-primary">Đặt phòng thành công!</h1>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Mã xác nhận của quý khách:</p>
+                    <div class="px-5 py-2 bg-light-surface-container-low border border-light-secondary rounded-sm font-mono text-headline-sm text-light-primary tracking-wider">
+                        @Model.BookingCode
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-body-md">
+                    <div><span class="text-light-on-surface-variant block text-body-sm">Khách lưu trú</span><strong>@Model.Guest?.FullName</strong></div>
+                    <div><span class="text-light-on-surface-variant block text-body-sm">Liên hệ</span><strong>@Model.Guest?.Phone • @Model.Guest?.Email</strong></div>
+                    <div><span class="text-light-on-surface-variant block text-body-sm">Nhận phòng</span><strong class="font-mono">@Model.CheckInDate.ToString("dd/MM/yyyy") (14:00)</strong></div>
+                    <div><span class="text-light-on-surface-variant block text-body-sm">Trả phòng</span><strong class="font-mono">@Model.CheckOutDate.ToString("dd/MM/yyyy") (12:00)</strong></div>
+                    <div><span class="text-light-on-surface-variant block text-body-sm">Trạng thái</span><strong class="text-light-secondary">@meta.Label</strong></div>
+                    <div><span class="text-light-on-surface-variant block text-body-sm">Thanh toán</span><strong>@Model.PaymentMethod</strong></div>
+                </div>
+
+                <div class="bg-light-surface-container-low border border-light-outline-variant rounded-sm p-5 flex flex-col gap-2 text-body-sm">
+                    @foreach (var br in Model.BookingRooms)
+                    {
+                        <div class="flex justify-between">
+                            <span>@br.RoomType?.Name × @br.Quantity phòng (@br.Nights đêm)</span>
+                            <strong class="font-mono">@Function.FormatVnd(br.LineTotal)</strong>
+                        </div>
+                    }
+                    <div class="flex justify-between"><span>Thuế VAT &amp; Phí dịch vụ (10%)</span><span class="font-mono">@Function.FormatVnd(Model.TaxAmount)</span></div>
+                    <div class="flex justify-between pt-2 border-t border-light-outline-variant text-title-md">
+                        <strong>Tổng thanh toán</strong>
+                        <strong class="font-mono text-light-primary">@Function.FormatVnd(Model.TotalAmount)</strong>
+                    </div>
+                    <div class="flex justify-between text-emerald-700">
+                        <span>Tiền cọc đã thanh toán</span>
+                        <strong class="font-mono">@Function.FormatVnd(Model.DepositAmount)</strong>
+                    </div>
+                    <div class="flex justify-between text-light-secondary">
+                        <span>Còn lại thanh toán khi nhận phòng</span>
+                        <strong class="font-mono">@Function.FormatVnd(Math.Max(0, Model.TotalAmount - Model.DepositAmount))</strong>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+                    @if (Model.DepositAmount < Model.TotalAmount && Model.Status != "Cancelled" && Model.Status != "CheckedOut")
+                    {
+                        <a asp-controller="Payment" asp-action="Checkout" asp-route-type="booking" asp-route-code="@Model.BookingCode"
+                           class="px-6 py-2.5 bg-light-secondary text-white rounded-sm font-label text-label-lg uppercase">
+                            @(Model.DepositAmount > 0 ? "Thanh toán phần còn lại" : "Thanh toán đặt cọc ngay (30%)")
+                        </a>
+                    }
+                    <button type="button" onclick="window.print()" class="px-6 py-2.5 border border-light-outline-variant rounded-sm font-label text-label-lg hover:bg-light-surface-container-low">In biên nhận</button>
+                    <a asp-controller="Home" asp-action="Index" class="px-6 py-2.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase">Về trang chủ</a>
+                </div>
+            </div>
+        }
+    </div>
+</main>

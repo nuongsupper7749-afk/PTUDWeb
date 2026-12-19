@@ -1,0 +1,105 @@
+@model CongChua.Models.Invoice
+@{
+    ViewData["Title"] = $"Hóa đơn {Model.InvoiceCode}";
+    var rem = Math.Max(0, Model.TotalAmount - Model.PaidAmount);
+    var momoTxs = ViewBag.MoMoTransactions as List<CongChua.Models.PaymentTransaction> ?? new();
+}
+<div class="hms-card">
+    <div class="hms-card-head">
+        <h3>Hóa đơn @Model.InvoiceCode — Khách sạn Công Chúa 5★</h3>
+        <div class="hms-actions">
+            <button type="button" onclick="window.print()" class="btn-xs btn-soft"><i class="fa-solid fa-print"></i> In hóa đơn</button>
+            <a asp-action="Index" class="btn-xs btn-soft">← Danh sách</a>
+        </div>
+    </div>
+    <div class="hms-grid-2">
+        <div>
+            <p><strong>Khách hàng:</strong> @Model.Booking?.Guest?.FullName</p>
+            <p><strong>Mã đặt phòng:</strong> @Model.Booking?.BookingCode</p>
+            <p><strong>Ngày xuất:</strong> @Model.IssuedAt.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+        <div>
+            <p><strong>Tiền phòng:</strong> @Function.FormatVnd(Model.RoomCharges)</p>
+            <p><strong>Dịch vụ / F&amp;B:</strong> @Function.FormatVnd(Model.ServiceCharges)</p>
+            <p><strong>Thuế (10%):</strong> @Function.FormatVnd(Model.TaxAmount)</p>
+            <p><strong>Tổng cộng / Còn nợ:</strong> <strong>@Function.FormatVnd(Model.TotalAmount)</strong> / <strong style="color:#b91c1c">@Function.FormatVnd(rem)</strong></p>
+        </div>
+    </div>
+
+    @if (rem > 0)
+    {
+        <form asp-action="RecordPayment" method="post" style="margin-top:16px;padding-top:16px;border-top:1px solid #f0e9de" class="hms-form-row">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="invoiceId" value="@Model.InvoiceId" />
+            <div class="hms-field"><label>Số tiền thu (VNĐ)</label><input name="amount" type="number" value="@rem" min="1000" required /></div>
+            <div class="hms-field"><label>Phương thức</label><select name="paymentMethod"><option>Chuyển khoản QR</option><option>Thẻ tín dụng Visa/Master</option><option>Tiền mặt</option></select></div>
+            <div class="hms-field"><label>Ghi chú</label><input name="notes" placeholder="Thu tất toán tại quầy" /></div>
+            <div class="hms-field" style="display:flex;align-items:flex-end"><button type="submit" class="btn-xs btn-gold" style="padding:9px 18px">Ghi nhận thanh toán</button></div>
+        </form>
+    }
+
+    <h4 style="margin-top:20px;margin-bottom:8px">Lịch sử giao dịch thanh toán (@Model.Payments.Count)</h4>
+    <table class="hms-table">
+        <thead><tr><th>Mã giao dịch</th><th>Thời gian</th><th>Phương thức</th><th>Trạng thái</th><th>Số tiền</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+            @foreach (var p in Model.Payments)
+            {
+                var pMeta = Function.PaymentStatusMeta(p.Status);
+                <tr>
+                    <td>@p.TransactionRef</td>
+                    <td>@p.PaidAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@p.PaymentMethod</td>
+                    <td><span class="hms-badge @pMeta.CssClass">@pMeta.Label</span></td>
+                    <td><strong>@Function.FormatVnd(p.Amount)</strong></td>
+                    <td>@p.Notes</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (momoTxs.Any())
+    {
+        <h4 style="margin-top:24px;margin-bottom:8px">Đối soát giao dịch Ví điện tử MoMo (@momoTxs.Count)</h4>
+        <table class="hms-table">
+            <thead><tr><th>OrderId</th><th>MoMo TransId</th><th>Số tiền</th><th>Trạng thái</th><th>IPN</th><th>Thao tác với Ví MoMo</th></tr></thead>
+            <tbody>
+                @foreach (var tx in momoTxs)
+                {
+                    var tMeta = Function.PaymentStatusMeta(tx.Status);
+                    <tr>
+                        <td><code>@tx.OrderId</code></td>
+                        <td><code>@(tx.GatewayTransId ?? "—")</code></td>
+                        <td><strong>@Function.FormatVnd(tx.Amount)</strong></td>
+                        <td><span class="hms-badge @tMeta.CssClass">@tMeta.Label</span></td>
+                        <td>@tx.IpnProcessedCount lần</td>
+                        <td>
+                            @if (tx.Status == "Pending")
+                            {
+                                <form asp-action="QueryMoMo" method="post" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="orderId" value="@tx.OrderId" />
+                                    <input type="hidden" name="invoiceId" value="@Model.InvoiceId" />
+                                    <button type="submit" class="btn-xs btn-soft">Tra cứu MoMo</button>
+                                </form>
+                            }
+                            @if (tx.Status == "Completed")
+                            {
+                                <form asp-action="RefundMoMo" method="post" style="display:inline" onsubmit="return confirm('Xác nhận gửi yêu cầu hoàn tiền sang Ví điện tử MoMo?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="transactionId" value="@tx.PaymentTransactionId" />
+                                    <input type="hidden" name="invoiceId" value="@Model.InvoiceId" />
+                                    <input type="hidden" name="reason" value="Hoàn tiền hóa đơn @Model.InvoiceCode" />
+                                    <button type="submit" class="btn-xs btn-danger">Hoàn tiền MoMo</button>
+                                </form>
+                            }
+                            @if (tx.Status == "Refunded")
+                            {
+                                <small>Mã hoàn: <code>@tx.RefundTransId</code></small>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

@@ -1,0 +1,37 @@
+@model List<CongChua.Models.NewsPost>
+@{
+    ViewData["Title"] = "Tin tức & Cẩm nang";
+}
+<main class="flex-1 py-16">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Tạp chí Công Chúa</span>
+                <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface mt-2">Tin tức &amp; Khám phá xứ Nghệ</h1>
+            </div>
+            <form method="get" class="flex gap-2">
+                <input name="q" value="@ViewBag.Query" placeholder="Tìm bài viết..." class="px-3.5 py-2 bg-light-surface-container-lowest border border-light-outline-variant rounded-sm text-body-sm" />
+                <button type="submit" class="px-4 py-2 bg-light-primary text-light-on-primary rounded-sm font-label text-label-md">Tìm</button>
+            </form>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @foreach (var p in Model)
+            {
+                <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <img src="@p.ImageUrl" alt="@p.Title" class="w-full h-56 object-cover" />
+                        <div class="p-6 flex flex-col gap-2">
+                            <span class="font-label text-label-sm uppercase text-light-secondary">@p.Category • @p.PublishedAt.ToString("dd/MM/yyyy")</span>
+                            <h2 class="font-headline text-title-lg text-light-on-surface">@p.Title</h2>
+                            <p class="font-body text-body-sm text-light-on-surface-variant">@p.Summary</p>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6">
+                        <a asp-action="Details" asp-route-id="@p.NewsPostId" class="font-label text-label-md text-light-secondary hover:underline uppercase">Đọc tiếp →</a>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</main>

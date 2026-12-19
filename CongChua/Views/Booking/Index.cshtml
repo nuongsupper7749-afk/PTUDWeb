@@ -1,0 +1,131 @@
+@model CongChua.Models.BookingSearchViewModel
+@using CongChua.Utilities
+@{
+    ViewData["Title"] = "Đặt phòng trực tuyến";
+    var nights = Math.Max(1, (Model.CheckOut - Model.CheckIn).Days);
+}
+<main class="flex-1 py-12">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-8">
+        <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Bước 1 / 3 • Chọn phòng &amp; ngày lưu trú</span>
+            <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface">Đặt phòng Khách sạn Công Chúa</h1>
+        </div>
+
+        <!-- Search / Availability Form -->
+        <form asp-action="Index" method="get" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-light-on-surface-variant uppercase">Ngày nhận phòng</span>
+                <input type="date" name="checkin" value="@Model.CheckIn.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm font-mono text-mono-md" />
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-light-on-surface-variant uppercase">Ngày trả phòng</span>
+                <input type="date" name="checkout" value="@Model.CheckOut.ToString("yyyy-MM-dd")" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm font-mono text-mono-md" />
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-light-on-surface-variant uppercase">Số khách</span>
+                <select name="adults" class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm">
+                    @for (int i = 1; i <= 6; i++)
+                    {
+                        <option value="@i" selected="@(Model.Adults == i)">@i người lớn</option>
+                    }
+                </select>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-light-on-surface-variant uppercase">Số lượng phòng</span>
+                <select name="roomsCount" id="bk-rooms" onchange="updateBookingSummary()" class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i" selected="@(Model.RoomsCount == i)">@i phòng</option>
+                    }
+                </select>
+            </label>
+            <button type="submit" class="px-6 py-2.5 bg-light-secondary text-light-on-secondary rounded-sm font-label text-label-lg uppercase tracking-wider hover:opacity-90">
+                Kiểm tra phòng trống
+            </button>
+        </form>
+
+        <!-- Available Rooms + Sticky Summary -->
+        <form asp-action="GuestInfo" method="get" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <input type="hidden" name="checkin" value="@Model.CheckIn.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="checkout" value="@Model.CheckOut.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="adults" value="@Model.Adults" />
+            <input type="hidden" name="children" value="@Model.Children" />
+            <input type="hidden" name="roomsCount" id="hidden-rooms-count" value="@Model.RoomsCount" />
+
+            <div class="lg:col-span-8 flex flex-col gap-5">
+                @foreach (var item in Model.AvailableRoomTypes)
+                {
+                    var rt = item.RoomType;
+                    var isChecked = Model.SelectedRoomTypeId == rt.RoomTypeId;
+                    <label class="block bg-light-surface-container-lowest border @(isChecked ? "border-light-secondary ring-1 ring-light-secondary" : "border-light-outline-variant") rounded-md overflow-hidden cursor-pointer hover:border-light-secondary transition-colors">
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <img src="@rt.ImageUrl" alt="@rt.Name" class="md:col-span-4 w-full h-56 md:h-full object-cover" />
+                            <div class="md:col-span-8 p-6 flex flex-col justify-between gap-4">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div>
+                                        <span class="font-label text-label-sm uppercase tracking-widest text-light-secondary">@rt.Category • @rt.AreaSqm m² • @rt.ViewType</span>
+                                        <h2 class="font-headline text-headline-sm text-light-on-surface mt-1">@rt.Name</h2>
+                                        <p class="font-body text-body-sm text-light-on-surface-variant mt-2">@rt.ShortDescription</p>
+                                    </div>
+                                    <input type="radio" name="roomTypeId" value="@rt.RoomTypeId"
+                                           data-name="@rt.Name" data-price="@rt.BasePrice"
+                                           checked="@isChecked" onchange="updateBookingSummary()"
+                                           class="mt-1 text-light-primary focus:ring-light-secondary" />
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-light-outline-variant">
+                                    <span class="font-label text-label-md @(item.AvailableRooms > 0 ? "text-emerald-700" : "text-red-700")">
+                                        @(item.AvailableRooms > 0 ? $"Còn {item.AvailableRooms} phòng trống" : "Tạm hết phòng trong ngày này")
+                                    </span>
+                                    <div class="text-right">
+                                        <span class="font-mono text-title-lg text-light-primary font-semibold">@Function.FormatVnd(rt.BasePrice)</span>
+                                        <span class="font-body text-body-sm text-light-on-surface-variant"> / đêm</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </label>
+                }
+            </div>
+
+            <aside class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4 sticky top-24">
+                <h2 class="font-headline text-headline-sm text-light-on-surface">Tóm tắt đặt phòng</h2>
+                <div class="flex flex-col gap-2.5 text-body-sm border-y border-light-outline-variant py-4">
+                    <div class="flex justify-between"><span class="text-light-on-surface-variant">Nhận phòng</span><strong class="font-mono">@Model.CheckIn.ToString("dd/MM/yyyy") (14:00)</strong></div>
+                    <div class="flex justify-between"><span class="text-light-on-surface-variant">Trả phòng</span><strong class="font-mono">@Model.CheckOut.ToString("dd/MM/yyyy") (12:00)</strong></div>
+                    <div class="flex justify-between"><span class="text-light-on-surface-variant">Số đêm</span><strong id="sum-nights">@nights đêm</strong></div>
+                    <div class="flex justify-between"><span class="text-light-on-surface-variant">Hạng phòng</span><strong id="sum-room-name">—</strong></div>
+                    <div class="flex justify-between"><span class="text-light-on-surface-variant">Số lượng</span><strong id="sum-rooms">@Model.RoomsCount phòng</strong></div>
+                    <div class="flex justify-between"><span class="text-light-on-surface-variant">Thuế &amp; Phí (10%)</span><strong id="sum-tax" class="font-mono">—</strong></div>
+                </div>
+                <div class="flex justify-between items-baseline">
+                    <span class="font-title text-title-md">Tổng dự kiến</span>
+                    <strong id="sum-total" class="font-mono text-headline-sm text-light-primary">—</strong>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider hover:bg-light-primary-container transition-colors">
+                    Tiếp tục nhập thông tin khách
+                </button>
+            </aside>
+        </form>
+    </div>
+</main>
+@section Scripts {
+<script>
+    const NIGHTS = @nights;
+    function updateBookingSummary() {
+        const checked = document.querySelector('input[name="roomTypeId"]:checked') || document.querySelector('input[name="roomTypeId"]');
+        const qty = Number(document.getElementById('bk-rooms')?.value || 1);
+        document.getElementById('hidden-rooms-count').value = qty;
+        if (!checked) return;
+        const name = checked.dataset.name;
+        const price = Number(checked.dataset.price || 0);
+        const sub = price * NIGHTS * qty;
+        const tax = Math.round(sub * 0.1);
+        const total = sub + tax;
+        document.getElementById('sum-room-name').textContent = name;
+        document.getElementById('sum-rooms').textContent = qty + ' phòng';
+        document.getElementById('sum-tax').textContent = tax.toLocaleString('vi-VN') + ' ₫';
+        document.getElementById('sum-total').textContent = total.toLocaleString('vi-VN') + ' ₫';
+    }
+    updateBookingSummary();
+</script>
+}

@@ -1,0 +1,40 @@
+@model List<CongChua.Models.Service>
+@{ ViewData["Title"] = "Quản lý Dịch vụ 5 sao"; }
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Danh mục Nhà hàng, Spa &amp; Tiện ích (@Model.Count)</h3></div>
+    <div class="hms-table-wrap">
+        <table class="hms-table">
+            <thead><tr><th>Mã</th><th>Tên dịch vụ</th><th>Nhóm</th><th>Vị trí / Giờ mở</th><th>Giá</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td><strong>@s.Code</strong></td>
+                        <td><strong>@s.Name</strong><br/><small style="color:#5c574d">@s.Description</small></td>
+                        <td>@s.Category</td>
+                        <td>@s.Location<br/><small>@s.OpeningHours</small></td>
+                        <td>@(s.Price > 0 ? Function.FormatVnd(s.Price) : "Miễn phí") / @s.Unit</td>
+                        <td><span class="hms-badge @(s.IsActive ? "badge-success" : "badge-secondary")">@(s.IsActive ? "Đang mở" : "Tạm ẩn")</span></td>
+                        <td>
+                            <form asp-action="ToggleActive" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@s.ServiceId" /><button type="submit" class="btn-xs btn-soft">@(s.IsActive ? "Ẩn" : "Mở")</button></form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Thêm dịch vụ mới</h3></div>
+    <form asp-action="Create" method="post">@Html.AntiForgeryToken()
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Tên dịch vụ *</label><input name="Name" required /></div>
+            <div class="hms-field"><label>Nhóm</label><select name="Category"><option>Dining</option><option>Spa</option><option>Wellness</option><option>Events</option><option>Transport</option></select></div>
+            <div class="hms-field"><label>Giá (VNĐ)</label><input name="Price" type="number" value="500000" /></div>
+            <div class="hms-field"><label>Đơn vị</label><input name="Unit" value="Lượt" /></div>
+            <div class="hms-field"><label>Vị trí</label><input name="Location" value="Tòa A" /></div>
+            <div class="hms-field"><label>Giờ mở cửa</label><input name="OpeningHours" value="08:00 - 22:00" /></div>
+        </div>
+        <button type="submit" class="btn-xs btn-navy">Thêm dịch vụ</button>
+    </form>
+</div>

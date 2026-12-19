@@ -1,0 +1,107 @@
+@model CongChua.Models.GuestBookingSubmitVm
+@using CongChua.Utilities
+@{
+    ViewData["Title"] = "Thông tin khách lưu trú";
+    var rt = ViewBag.RoomType as CongChua.Models.RoomType;
+    var nights = Math.Max(1, (Model.CheckOut - Model.CheckIn).Days);
+    var subTotal = (rt?.BasePrice ?? 0) * nights * Model.RoomsCount;
+    var tax = Math.Round(subTotal * 0.1m, 0);
+    var total = subTotal + tax;
+}
+<main class="flex-1 py-12">
+    <div class="max-w-6xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-8">
+        <div>
+            <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Bước 2 / 3 • Thông tin khách hàng &amp; xác nhận</span>
+            <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface mt-1">Hoàn tất thông tin đặt phòng</h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <form asp-action="GuestInfo" method="post" class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-8 flex flex-col gap-5">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="RoomTypeId" />
+                <input type="hidden" asp-for="CheckIn" />
+                <input type="hidden" asp-for="CheckOut" />
+                <input type="hidden" asp-for="RoomsCount" />
+                <input type="hidden" asp-for="Adults" />
+                <input type="hidden" asp-for="Children" />
+
+                <div asp-validation-summary="ModelOnly" class="p-3 bg-red-50 border border-red-200 text-red-800 rounded-sm text-body-sm"></div>
+
+                <h2 class="font-headline text-headline-sm text-light-on-surface">Thông tin người đại diện</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">Họ và tên *</span>
+                        <input asp-for="FullName" required placeholder="Nguyễn Văn A" class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                        <span asp-validation-for="FullName" class="text-red-600 text-xs"></span>
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">Email nhận xác nhận *</span>
+                        <input asp-for="Email" type="email" required placeholder="email@example.com" class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                        <span asp-validation-for="Email" class="text-red-600 text-xs"></span>
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">Số điện thoại *</span>
+                        <input asp-for="Phone" required placeholder="0912 345 678" class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm font-mono" />
+                        <span asp-validation-for="Phone" class="text-red-600 text-xs"></span>
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">CCCD / Hộ chiếu</span>
+                        <input asp-for="IdNumber" placeholder="04019600xxxx" class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm font-mono" />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">Quốc tịch</span>
+                        <input asp-for="Nationality" class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">Cổng thanh toán đặt cọc (30%)</span>
+                        <select asp-for="PaymentMethod" class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm">
+                            <option value="Chuyển khoản QR">Chuyển khoản VietQR 24/7 (Đặt cọc 30%)</option>
+                            <option value="Cổng VNPay">Cổng thanh toán VNPay — ATM / Ngân hàng</option>
+                            <option value="Ví điện tử MoMo">Ví điện tử MoMo</option>
+                            <option value="Thẻ tín dụng">Thẻ quốc tế Visa / MasterCard</option>
+                            <option value="Thanh toán tại khách sạn">Thanh toán sau tại quầy lễ tân</option>
+                        </select>
+                    </label>
+                </div>
+
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-md uppercase text-light-on-surface-variant">Yêu cầu đặc biệt</span>
+                    <textarea asp-for="SpecialRequests" rows="3" placeholder="Nhận phòng sớm, tầng cao hướng sông Lam, đưa đón sân bay Vinh..." class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm"></textarea>
+                </label>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-light-outline-variant">
+                    <a asp-action="Index" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">← Quay lại chọn phòng</a>
+                    <button type="submit" class="px-8 py-3.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider hover:bg-light-primary-container">
+                        Tiếp tục thanh toán đặt cọc
+                    </button>
+                </div>
+            </form>
+
+            @{
+                var deposit30 = Math.Round(total * 0.30m / 1000m) * 1000m;
+            }
+            <aside class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+                @if (rt != null)
+                {
+                    <img src="@rt.ImageUrl" alt="@rt.Name" class="w-full h-44 object-cover" />
+                }
+                <div class="p-6 flex flex-col gap-3 text-body-sm">
+                    <h3 class="font-headline text-title-lg text-light-primary">@rt?.Name</h3>
+                    <div class="flex justify-between"><span>Nhận phòng</span><strong class="font-mono">@Model.CheckIn.ToString("dd/MM/yyyy")</strong></div>
+                    <div class="flex justify-between"><span>Trả phòng</span><strong class="font-mono">@Model.CheckOut.ToString("dd/MM/yyyy")</strong></div>
+                    <div class="flex justify-between"><span>Thời gian</span><strong>@nights đêm × @Model.RoomsCount phòng</strong></div>
+                    <div class="flex justify-between pt-2 border-t border-light-outline-variant"><span>Tiền phòng</span><span class="font-mono">@Function.FormatVnd(subTotal)</span></div>
+                    <div class="flex justify-between"><span>Thuế &amp; Phí (10%)</span><span class="font-mono">@Function.FormatVnd(tax)</span></div>
+                    <div class="flex justify-between pt-2 border-t border-light-outline-variant text-title-md">
+                        <strong>Tổng cộng</strong>
+                        <strong class="font-mono text-light-primary">@Function.FormatVnd(total)</strong>
+                    </div>
+                    <div class="p-3 bg-light-surface-container-low border border-light-secondary rounded-sm flex justify-between items-center">
+                        <span class="font-semibold text-light-secondary">Đặt cọc giữ phòng (30%)</span>
+                        <strong class="font-mono text-light-secondary">@Function.FormatVnd(deposit30)</strong>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</main>

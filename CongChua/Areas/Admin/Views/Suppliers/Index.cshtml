@@ -1,0 +1,23 @@
+@model List<CongChua.Models.Supplier>
+@{ ViewData["Title"] = "Nhà cung cấp"; }
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Danh sách nhà cung cấp (@Model.Count)</h3></div>
+    <table class="hms-table">
+        <thead><tr><th>Mã</th><th>Tên nhà cung cấp</th><th>Lĩnh vực</th><th>Liên hệ</th><th>Địa chỉ</th><th>Mặt hàng</th></tr></thead>
+        <tbody>@foreach (var s in Model){<tr><td><strong>@s.Code</strong></td><td><strong>@s.Name</strong></td><td>@s.Category</td><td>@s.ContactPerson<br/><small>@s.Phone • @s.Email</small></td><td>@s.Address</td><td>@s.InventoryItems.Count SKU</td></tr>}</tbody>
+    </table>
+</div>
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Thêm nhà cung cấp</h3></div>
+    <form asp-action="Create" method="post">@Html.AntiForgeryToken()
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Tên NCC *</label><input name="Name" required /></div>
+            <div class="hms-field"><label>Lĩnh vực</label><input name="Category" value="Vật tư khách sạn" /></div>
+            <div class="hms-field"><label>Người liên hệ</label><input name="ContactPerson" /></div>
+            <div class="hms-field"><label>Điện thoại</label><input name="Phone" /></div>
+            <div class="hms-field"><label>Email</label><input name="Email" type="email" /></div>
+            <div class="hms-field"><label>Địa chỉ</label><input name="Address" /></div>
+        </div>
+        <button type="submit" class="btn-xs btn-navy">Thêm NCC</button>
+    </form>
+</div>

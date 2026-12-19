@@ -1,0 +1,32 @@
+@model List<CongChua.Models.Offer>
+@using CongChua.Utilities
+@{
+    ViewData["Title"] = "Ưu đãi đặc quyền";
+}
+<main class="flex-1 py-16">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-10">
+        <div>
+            <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Đặc quyền đặt phòng trực tiếp</span>
+            <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface mt-2">Ưu đãi &amp; Gói nghỉ dưỡng</h1>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @foreach (var o in Model)
+            {
+                <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <img src="@o.ImageUrl" alt="@o.Title" class="w-full h-56 object-cover" />
+                        <div class="p-6 flex flex-col gap-3">
+                            <span class="self-start px-2.5 py-1 bg-light-surface-container-low text-light-secondary font-label text-label-sm uppercase rounded-sm">@o.Badge • Mã @o.PromoCode</span>
+                            <h2 class="font-headline text-headline-sm text-light-on-surface">@o.Title</h2>
+                            <p class="font-body text-body-sm text-light-on-surface-variant">@o.Summary</p>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6 pt-3 border-t border-light-outline-variant flex items-center justify-between">
+                        <span class="font-mono text-title-sm text-light-primary">Từ @Function.FormatVnd(o.PriceFrom)</span>
+                        <a asp-action="Details" asp-route-id="@o.OfferId" class="font-label text-label-md text-light-secondary hover:underline uppercase">Xem chi tiết →</a>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</main>

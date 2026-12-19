@@ -1,0 +1,80 @@
+@model CongChua.Models.Service?
+@{
+    ViewData["Title"] = Model?.Name ?? "Đặt bàn Nhà hàng";
+}
+<main class="flex-1 py-12">
+    <div class="max-w-6xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-10">
+        <div class="rounded-md overflow-hidden border border-light-outline-variant">
+            <img src="@(Model?.ImageUrl ?? "/assets/img/dining-lorangerie.jpg")" alt="@Model?.Name" class="w-full h-[380px] object-cover" />
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">@(Model?.Location ?? "Tầng 1 — Tòa A") • @(Model?.OpeningHours ?? "06:00 - 22:30")</span>
+                <h1 class="font-display text-display-md-mobile text-light-primary">@(Model?.Name ?? "L'Orangerie All-Day Dining")</h1>
+                <p class="font-body text-body-lg text-light-on-surface-variant">@Model?.Description</p>
+                <div class="p-5 bg-light-surface-container-low border border-light-outline-variant rounded-sm text-body-sm">
+                    <strong>Thực đơn nổi bật:</strong> Buffet sáng Á – Âu chuẩn 5 sao, Tôm hùm biển Cửa Lò đút lò sốt nấm Truffle, Thăn bò Wagyu A5 nướng đá núi lửa, Set Trà chiều Sông Lam.
+                </div>
+            </div>
+
+            @{
+                var unitPrice = Model != null && Model.Price > 0 ? Model.Price : 500000m;
+                var initDep = Math.Max(300000m, Math.Round(unitPrice * 2 * 0.30m / 1000m) * 1000m);
+            }
+            <form asp-action="ReserveTable" method="post" class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="serviceId" value="@Model?.ServiceId" />
+                <input type="hidden" name="venueName" value="@(Model?.Name ?? "L'Orangerie All-Day Dining")" />
+                <h2 class="font-headline text-headline-sm text-light-primary">Đặt lịch &amp; Thanh toán cọc</h2>
+                <div class="p-3 bg-light-surface-container-low border border-light-outline-variant rounded-sm text-body-sm flex justify-between">
+                    <span>Đơn giá tham khảo</span>
+                    <strong class="font-mono text-light-primary">@CongChua.Utilities.Function.FormatVnd(unitPrice) / khách</strong>
+                </div>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-md uppercase text-light-on-surface-variant">Họ và tên *</span>
+                    <input name="guestName" required class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-md uppercase text-light-on-surface-variant">Số điện thoại *</span>
+                    <input name="phone" required class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm font-mono" />
+                </label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">Ngày</span>
+                        <input name="reservationDate" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" required class="px-3 py-2 bg-light-surface border border-light-outline-variant rounded-sm font-mono" />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">Giờ</span>
+                        <input name="reservationTime" type="time" value="19:00" required class="px-3 py-2 bg-light-surface border border-light-outline-variant rounded-sm font-mono" />
+                    </label>
+                </div>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-md uppercase text-light-on-surface-variant">Số khách</span>
+                    <input name="guestsCount" id="srvGuestsCount" type="number" min="1" max="30" value="2"
+                           oninput="const q=Math.max(1,parseInt(this.value||1));const d=Math.max(300000,Math.round(q*@((long)unitPrice)*0.3/1000)*1000);document.getElementById('srvDepositPreview').innerText=d.toLocaleString('vi-VN')+' ₫';"
+                           class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-md uppercase text-light-on-surface-variant">Cổng thanh toán đặt cọc (30%)</span>
+                    <select name="paymentMethod" class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm">
+                        <option value="VietQR">Chuyển khoản VietQR 24/7 (Đặt cọc 30%)</option>
+                        <option value="VNPay">Cổng thanh toán VNPay</option>
+                        <option value="MoMo">Ví điện tử MoMo</option>
+                        <option value="Card">Thẻ quốc tế Visa / MasterCard</option>
+                        <option value="Later">Đặt lịch trước, thanh toán sau tại khách sạn</option>
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-md uppercase text-light-on-surface-variant">Ghi chú / Yêu cầu dịch vụ</span>
+                    <textarea name="notes" rows="2" class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm"></textarea>
+                </label>
+                <div class="p-3 bg-light-surface-container-low border border-light-secondary rounded-sm text-body-sm flex justify-between items-center">
+                    <span class="font-semibold text-light-secondary">Tiền đặt cọc giữ chỗ (30%)</span>
+                    <strong class="font-mono text-light-secondary" id="srvDepositPreview">@CongChua.Utilities.Function.FormatVnd(initDep)</strong>
+                </div>
+                <button type="submit" class="w-full py-3 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider">Tiếp tục thanh toán đặt cọc</button>
+            </form>
+        </div>
+    </div>
+</main>

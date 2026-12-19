@@ -1,0 +1,50 @@
+@model List<CongChua.Models.RestaurantOrder>
+@{
+    ViewData["Title"] = "Nhà hàng & Đặt bàn (F&B)";
+    var venues = ViewBag.Venues as List<CongChua.Models.Service> ?? new();
+}
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Danh sách đặt bàn &amp; Đơn ẩm thực (@Model.Count)</h3></div>
+    <div class="hms-table-wrap">
+        <table class="hms-table">
+            <thead><tr><th>Nhà hàng / Lounge</th><th>Khách hàng</th><th>Thời gian</th><th>Số khách</th><th>Món / Ghi chú</th><th>Tổng tiền</th><th>Trạng thái</th><th>Cập nhật</th></tr></thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td><strong>@o.VenueName</strong><br/><small>@o.TableOrRoom</small></td>
+                        <td>@o.GuestName<br/><small>@o.Phone</small></td>
+                        <td>@o.ReservationTime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@o.GuestsCount khách</td>
+                        <td>@o.OrderItems</td>
+                        <td><strong>@Function.FormatVnd(o.TotalAmount)</strong></td>
+                        <td><span class="hms-badge badge-info">@o.Status</span></td>
+                        <td>
+                            <form asp-action="UpdateStatus" method="post" class="hms-actions">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@o.RestaurantOrderId" />
+                                <select name="status" style="padding:4px 8px;border:1px solid #d5c7b2;border-radius:6px;font-size:12px">
+                                    @foreach (var s in new[] { "Đã đặt bàn","Đã xác nhận","Đang phục vụ","Đã thanh toán","Đã hủy" }){<option value="@s" selected="@(o.Status == s)">@s</option>}
+                                </select>
+                                <button type="submit" class="btn-xs btn-navy">Lưu</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Tạo đơn đặt bàn / gọi món mới</h3></div>
+    <form asp-action="CreateOrder" method="post">@Html.AntiForgeryToken()
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Nhà hàng</label><select name="VenueName">@foreach (var v in venues){<option value="@v.Name">@v.Name</option>}</select></div>
+            <div class="hms-field"><label>Khách hàng *</label><input name="GuestName" required /></div>
+            <div class="hms-field"><label>SĐT</label><input name="Phone" /></div>
+            <div class="hms-field"><label>Bàn / Phòng</label><input name="TableOrRoom" placeholder="Bàn T-01" /></div>
+            <div class="hms-field"><label>Số khách</label><input name="GuestsCount" type="number" value="2" /></div>
+            <div class="hms-field"><label>Tổng tiền (VNĐ)</label><input name="TotalAmount" type="number" value="0" /></div>
+            <div class="hms-field"><label>Món đặt / Ghi chú</label><input name="OrderItems" /></div>
+        </div>
+        <button type="submit" class="btn-xs btn-navy">Lưu đơn F&amp;B</button>
+    </form>
+</div>

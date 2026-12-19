@@ -1,0 +1,214 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    string Active(string name) => string.Equals(ctrl, name, StringComparison.OrdinalIgnoreCase) ? "nav-item active" : "nav-item";
+    var fullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "Quản trị viên";
+    var initials = string.IsNullOrWhiteSpace(fullName) ? "CC" : fullName.Substring(0, 1).ToUpper();
+    var isAdmin = User.IsInRole("Admin");
+    var isManager = isAdmin || User.IsInRole("Manager");
+    var roleTitle = isAdmin ? "Quản trị hệ thống (Admin)"
+        : User.IsInRole("Manager") ? "Ban Quản lý (Manager)"
+        : "Cổng Lễ tân & Vận hành";
+    var homeCtrl = isManager ? "Home" : "FrontOffice";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Khách sạn Công Chúa HMS</title>
+    <link rel="icon" type="image/svg+xml" href="~/Admin/img/cong-chua-mark.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/Admin/css/style.css" />
+    <link rel="stylesheet" href="~/Admin/css/hotel-theme.css" />
+    <style>
+        .main-content { padding: 24px 28px 40px; }
+        .hms-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 22px; }
+        .hms-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; margin-bottom: 22px; }
+        .hms-kpi { background: #fff; border: 1px solid #e6dfd3; border-radius: 14px; padding: 18px 20px; display: flex; align-items: center; gap: 14px; box-shadow: 0 3px 12px rgba(0,19,38,.04); }
+        .hms-kpi-icon { width: 46px; height: 46px; border-radius: 12px; background: #f4ede3; color: #765934; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .hms-kpi-label { font-size: 12px; color: #5c574d; font-weight: 500; }
+        .hms-kpi-val { font-size: 22px; font-weight: 700; color: #001326; margin-top: 2px; }
+        .hms-card { background: #fff; border: 1px solid #e6dfd3; border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 3px 12px rgba(0,19,38,.04); }
+        .hms-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f0e9de; }
+        .hms-card-head h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 18px; color: #001326; margin: 0; }
+        .hms-table-wrap { overflow-x: auto; }
+        .hms-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .hms-table th { text-align: left; padding: 10px 12px; background: #f4ede3; color: #14283d; font-weight: 600; white-space: nowrap; border-bottom: 1px solid #e6dfd3; }
+        .hms-table td { padding: 10px 12px; border-bottom: 1px solid #f3ede4; vertical-align: middle; }
+        .hms-table tr:hover td { background: #fdfaf5; }
+        .hms-badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-primary { background: #e8eff6; color: #001326; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-secondary { background: #f1f5f9; color: #475569; }
+        .hms-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+        .hms-field label { display: block; font-size: 12px; font-weight: 600; color: #14283d; margin-bottom: 4px; }
+        .hms-field input, .hms-field select, .hms-field textarea { width: 100%; padding: 8px 11px; border: 1px solid #d5c7b2; border-radius: 8px; font-size: 13px; font-family: inherit; background: #fff; }
+        .hms-field input:focus, .hms-field select:focus, .hms-field textarea:focus { outline: none; border-color: #8c6d46; box-shadow: 0 0 0 3px rgba(140,109,70,.14); }
+        .hms-alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+        .hms-alert-ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .hms-alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .hms-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .btn-xs { padding: 5px 10px; font-size: 12px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-navy { background: #001326; color: #fff; }
+        .btn-navy:hover { background: #14283d; color: #fff; }
+        .btn-gold { background: #8c6d46; color: #fff; }
+        .btn-gold:hover { background: #765934; color: #fff; }
+        .btn-soft { background: #fff; border-color: #d5c7b2; color: #14283d; }
+        .btn-soft:hover { background: #f4ede3; }
+        .btn-danger-soft { background: #fff; border-color: #fca5a5; color: #b91c1c; }
+        .btn-danger-soft:hover { background: #fee2e2; }
+        .sidebar a.nav-item { text-decoration: none; }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+<div class="hms-app">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <a asp-area="Admin" asp-controller="@homeCtrl" asp-action="Index" class="brand-left" style="text-decoration:none">
+                <div class="brand-logo"><img src="~/Admin/img/cong-chua-mark.svg" alt="Công Chúa HMS" /></div>
+                <div class="brand-text">
+                    <h1>Công Chúa HMS</h1>
+                    <span>@roleTitle</span>
+                </div>
+            </a>
+            <button type="button" class="collapse-btn" onclick="document.getElementById('sidebar').classList.toggle('collapsed')" title="Thu gọn menu">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-scroll">
+            @if (isManager)
+            {
+                <div class="nav-group">
+                    <div class="nav-group-header"><span>1. Tổng quan</span></div>
+                    <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="@Active("Home")"><i class="fa-solid fa-table-columns nav-icon"></i><span class="nav-label">Bảng điều khiển</span></a>
+                    <a asp-area="Admin" asp-controller="Revenue" asp-action="Index" class="@Active("Revenue")"><i class="fa-solid fa-chart-line nav-icon"></i><span class="nav-label">Báo cáo doanh thu</span></a>
+                </div>
+            }
+
+            <div class="nav-group">
+                <div class="nav-group-header"><span>@(isManager ? "2. Vận hành lưu trú" : "1. Nghiệp vụ Tiền sảnh & Phòng")</span></div>
+                <a asp-area="Admin" asp-controller="FrontOffice" asp-action="Index" class="@Active("FrontOffice")"><i class="fa-solid fa-bell-concierge nav-icon"></i><span class="nav-label">Tiền sảnh &amp; Lễ tân</span></a>
+                <a asp-area="Admin" asp-controller="Reservations" asp-action="Index" class="@Active("Reservations")"><i class="fa-solid fa-calendar-check nav-icon"></i><span class="nav-label">Đặt phòng</span></a>
+                <a asp-area="Admin" asp-controller="Rooms" asp-action="Index" class="@Active("Rooms")"><i class="fa-solid fa-bed nav-icon"></i><span class="nav-label">@(isManager ? "Quản lý phòng" : "Sơ đồ & Trạng thái phòng")</span></a>
+                @if (isManager)
+                {
+                    <a asp-area="Admin" asp-controller="RoomTypes" asp-action="Index" class="@Active("RoomTypes")"><i class="fa-solid fa-layer-group nav-icon"></i><span class="nav-label">Hạng phòng &amp; Giá</span></a>
+                    <a asp-area="Admin" asp-controller="Buildings" asp-action="Index" class="@Active("Buildings")"><i class="fa-solid fa-building nav-icon"></i><span class="nav-label">Tòa nhà &amp; Tầng</span></a>
+                }
+                <a asp-area="Admin" asp-controller="Housekeeping" asp-action="Index" class="@Active("Housekeeping")"><i class="fa-solid fa-broom nav-icon"></i><span class="nav-label">Buồng phòng (HK)</span></a>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-group-header"><span>@(isManager ? "3. Khách hàng & Dịch vụ" : "2. Khách hàng & Dịch vụ")</span></div>
+                <a asp-area="Admin" asp-controller="Guests" asp-action="Index" class="@Active("Guests")"><i class="fa-solid fa-users nav-icon"></i><span class="nav-label">Hồ sơ khách hàng</span></a>
+                <a asp-area="Admin" asp-controller="Restaurant" asp-action="Index" class="@Active("Restaurant")"><i class="fa-solid fa-utensils nav-icon"></i><span class="nav-label">Nhà hàng &amp; Đặt bàn</span></a>
+                @if (isManager)
+                {
+                    <a asp-area="Admin" asp-controller="Services" asp-action="Index" class="@Active("Services")"><i class="fa-solid fa-spa nav-icon"></i><span class="nav-label">Dịch vụ 5 sao</span></a>
+                }
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-group-header"><span>@(isManager ? "4. Tài chính & Kho" : "3. Thanh toán & Kỹ thuật")</span></div>
+                <a asp-area="Admin" asp-controller="Invoices" asp-action="Index" class="@Active("Invoices")"><i class="fa-solid fa-file-invoice-dollar nav-icon"></i><span class="nav-label">Hóa đơn &amp; Thanh toán</span></a>
+                @if (isManager)
+                {
+                    <a asp-area="Admin" asp-controller="Accounting" asp-action="Index" class="@Active("Accounting")"><i class="fa-solid fa-scale-balanced nav-icon"></i><span class="nav-label">Kế toán &amp; Lương</span></a>
+                    <a asp-area="Admin" asp-controller="Inventory" asp-action="Index" class="@Active("Inventory")"><i class="fa-solid fa-boxes-stacked nav-icon"></i><span class="nav-label">Kho vật tư</span></a>
+                    <a asp-area="Admin" asp-controller="Suppliers" asp-action="Index" class="@Active("Suppliers")"><i class="fa-solid fa-truck-field nav-icon"></i><span class="nav-label">Nhà cung cấp</span></a>
+                }
+                else
+                {
+                    <a asp-area="Admin" asp-controller="Maintenance" asp-action="Index" class="@Active("Maintenance")"><i class="fa-solid fa-screwdriver-wrench nav-icon"></i><span class="nav-label">Báo hỏng &amp; Bảo trì</span></a>
+                }
+            </div>
+
+            @if (isManager)
+            {
+                <div class="nav-group">
+                    <div class="nav-group-header"><span>5. Nhân sự &amp; Kỹ thuật</span></div>
+                    <a asp-area="Admin" asp-controller="Departments" asp-action="Index" class="@Active("Departments")"><i class="fa-solid fa-sitemap nav-icon"></i><span class="nav-label">Bộ phận</span></a>
+                    <a asp-area="Admin" asp-controller="Employees" asp-action="Index" class="@Active("Employees")"><i class="fa-solid fa-id-card nav-icon"></i><span class="nav-label">Nhân sự</span></a>
+                    <a asp-area="Admin" asp-controller="Maintenance" asp-action="Index" class="@Active("Maintenance")"><i class="fa-solid fa-screwdriver-wrench nav-icon"></i><span class="nav-label">Bảo trì &amp; Kỹ thuật</span></a>
+                </div>
+            }
+
+            @if (isAdmin)
+            {
+                <div class="nav-group">
+                    <div class="nav-group-header"><span>6. Hệ thống</span></div>
+                    <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="@Active("Users")"><i class="fa-solid fa-user-gear nav-icon"></i><span class="nav-label">Tài khoản</span></a>
+                    <a asp-area="Admin" asp-controller="Roles" asp-action="Index" class="@Active("Roles")"><i class="fa-solid fa-lock nav-icon"></i><span class="nav-label">Phân quyền RBAC</span></a>
+                    <a asp-area="Admin" asp-controller="Settings" asp-action="Index" class="@Active("Settings")"><i class="fa-solid fa-gear nav-icon"></i><span class="nav-label">Cài đặt &amp; Liên hệ</span></a>
+                </div>
+            }
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="profile-avatar">@initials</div>
+            <div style="flex:1;overflow:hidden">
+                <div style="font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@fullName</div>
+                <div id="sidebarDeptScope" style="font-size:11px;color:#e8c493">@roleTitle</div>
+            </div>
+            <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post" style="margin:0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="collapse-btn" title="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="top-header">
+            <div class="header-left">
+                <button type="button" class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+                <div class="breadcrumb-bar">
+                    <span class="breadcrumb-group">@(isAdmin ? "Công Chúa HMS — Admin" : isManager ? "Công Chúa HMS — Manager" : "Công Chúa HMS — Lễ tân")</span>
+                    <i class="fa-solid fa-chevron-right breadcrumb-sep" style="font-size:10px"></i>
+                    <strong>@ViewData["Title"]</strong>
+                </div>
+            </div>
+            <div class="header-right" style="display:flex;align-items:center;gap:10px">
+                <a asp-area="" asp-controller="Home" asp-action="Index" target="_blank" class="btn-xs btn-soft">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Trang khách hàng
+                </a>
+                @if (isManager)
+                {
+                    <a asp-area="Admin" asp-controller="Reservations" asp-action="Index" class="btn-xs btn-navy">
+                        <i class="fa-solid fa-calendar-plus"></i> Quản lý đặt phòng
+                    </a>
+                }
+                else
+                {
+                    <a asp-area="Admin" asp-controller="FrontOffice" asp-action="Index" class="btn-xs btn-gold">
+                        <i class="fa-solid fa-bell-concierge"></i> Tiền sảnh Check-in/out
+                    </a>
+                }
+            </div>
+        </header>
+
+        <main class="main-content">
+            @if (TempData["Success"] is string ok)
+            {
+                <div class="hms-alert hms-alert-ok"><span><i class="fa-solid fa-circle-check"></i> @ok</span><button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;font-size:16px;cursor:pointer">&times;</button></div>
+            }
+            @if (TempData["Error"] is string err)
+            {
+                <div class="hms-alert hms-alert-err"><span><i class="fa-solid fa-circle-exclamation"></i> @err</span><button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;font-size:16px;cursor:pointer">&times;</button></div>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

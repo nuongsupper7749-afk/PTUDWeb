@@ -1,0 +1,42 @@
+@model List<CongChua.Models.MaintenanceRequest>
+@{
+    ViewData["Title"] = "Kỹ thuật & Bảo trì";
+    var rooms = ViewBag.Rooms as List<CongChua.Models.Room> ?? new();
+}
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Phiếu yêu cầu sửa chữa &amp; bảo trì (@Model.Count)</h3></div>
+    <table class="hms-table">
+        <thead><tr><th>Phòng</th><th>Sự cố / Hạng mục</th><th>Ưu tiên</th><th>Kỹ thuật viên</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td><strong>@(m.Room?.RoomNumber ?? "Khu chung")</strong></td>
+                    <td><strong>@m.Title</strong><br/><small style="color:#5c574d">@m.Description</small></td>
+                    <td><span class="hms-badge @(m.Priority == "Khẩn cấp" ? "badge-danger" : "badge-warning")">@m.Priority</span></td>
+                    <td>@m.AssignedTo</td>
+                    <td><span class="hms-badge @(m.Status == "Hoàn thành" ? "badge-success" : "badge-info")">@m.Status</span></td>
+                    <td>
+                        @if (m.Status != "Hoàn thành")
+                        {
+                            <form asp-action="Complete" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@m.MaintenanceRequestId" /><button type="submit" class="btn-xs btn-navy">Hoàn tất</button></form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Tạo phiếu bảo trì mới</h3></div>
+    <form asp-action="Create" method="post">@Html.AntiForgeryToken()
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Phòng</label><select name="RoomId"><option value="">Khu vực chung</option>@foreach (var r in rooms){<option value="@r.RoomId">@r.RoomNumber</option>}</select></div>
+            <div class="hms-field"><label>Tiêu đề sự cố *</label><input name="Title" required /></div>
+            <div class="hms-field"><label>Ưu tiên</label><select name="Priority"><option>Trung bình</option><option>Khẩn cấp</option><option>Thấp</option></select></div>
+            <div class="hms-field"><label>Kỹ thuật viên</label><input name="AssignedTo" value="Đặng Quốc Tuấn" /></div>
+            <div class="hms-field"><label>Mô tả</label><input name="Description" /></div>
+        </div>
+        <button type="submit" class="btn-xs btn-navy">Tạo phiếu</button>
+    </form>
+</div>

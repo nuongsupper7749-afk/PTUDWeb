@@ -1,0 +1,37 @@
+@model List<CongChua.Models.Service>
+@using CongChua.Utilities
+@{
+    ViewData["Title"] = "Nhà hàng & Ẩm thực";
+}
+<main class="flex-1">
+    <section class="relative min-h-[340px] flex items-end bg-light-primary overflow-hidden">
+        <img src="~/assets/img/dining-lorangerie.jpg" alt="Nhà hàng fine dining Công Chúa" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-light-scrim/55"></div>
+        <div class="relative z-10 max-w-7xl mx-auto w-full px-gutter-md lg:px-gutter-lg py-14">
+            <span class="font-label text-label-md text-light-secondary-container uppercase tracking-widest">Nghệ thuật Ẩm thực 5★</span>
+            <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-primary mt-2">Nhà hàng &amp; Sky Lounge</h1>
+        </div>
+    </section>
+
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-10">
+            @foreach (var v in Model)
+            {
+                <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+                    <img src="@v.ImageUrl" alt="@v.Name" class="lg:col-span-6 w-full h-80 object-cover" />
+                    <div class="lg:col-span-6 p-8 flex flex-col justify-between gap-4">
+                        <div class="flex flex-col gap-3">
+                            <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">@v.Location • @v.OpeningHours</span>
+                            <h2 class="font-headline text-headline-md text-light-on-surface">@v.Name</h2>
+                            <p class="font-body text-body-md text-light-on-surface-variant">@v.Description</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-light-outline-variant">
+                            <span class="font-mono text-title-md text-light-primary">Từ @Function.FormatVnd(v.Price) / @v.Unit</span>
+                            <a asp-action="RestaurantDetails" asp-route-id="@v.ServiceId" class="px-5 py-2.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-md uppercase tracking-wider">Đặt bàn ngay</a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+</main>

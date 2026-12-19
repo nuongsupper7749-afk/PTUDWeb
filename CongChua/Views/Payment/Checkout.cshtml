@@ -1,0 +1,273 @@
+@using CongChua.Utilities
+@{
+    ViewData["Title"] = "Cổng Thanh toán Đặt cọc Trực tuyến";
+    var paymentType = (string)(ViewBag.PaymentType ?? "booking");
+    var orderCode = (string)(ViewBag.OrderCode ?? "");
+    var orderId = ViewBag.OrderId as int?;
+    var customerName = (string)(ViewBag.CustomerName ?? "");
+    var customerPhone = (string)(ViewBag.CustomerPhone ?? "");
+    var itemTitle = (string)(ViewBag.ItemTitle ?? "");
+    var itemSubtitle = (string)(ViewBag.ItemSubtitle ?? "");
+    var totalAmount = (decimal)(ViewBag.TotalAmount ?? 0m);
+    var alreadyPaid = (decimal)(ViewBag.AlreadyPaid ?? 0m);
+    var depositAmount = (decimal)(ViewBag.DepositAmount ?? 0m);
+    var remainingFull = Math.Max(0m, totalAmount - alreadyPaid);
+    var selectedMethod = (string)(ViewBag.SelectedMethod ?? "VietQR");
+    var isMoMoSim = (bool)(ViewBag.IsMoMoSimulation ?? true);
+    var qrContent = Uri.EscapeDataString($"COC {orderCode}");
+    var qrAccountName = Uri.EscapeDataString("KHACH SAN CONG CHUA 5 SAO");
+}
+
+<main class="flex-1 py-12">
+    <div class="max-w-6xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">
+                    @(paymentType == "service" ? "Đặt dịch vụ 5 sao • Thanh toán đặt cọc" : "Bước 3 / 3 • Cổng thanh toán đặt cọc giữ phòng")
+                </span>
+                <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface mt-1">
+                    Cổng Thanh toán Khách sạn Công Chúa
+                </h1>
+            </div>
+            <div class="px-4 py-2 bg-amber-50 border border-amber-300 text-amber-900 rounded-sm text-body-sm font-mono flex items-center gap-2">
+                <span class="material-symbols-outlined text-base">schedule</span>
+                <span>Phiên giữ chỗ còn: <strong id="countdown">15:00</strong></span>
+            </div>
+        </div>
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="p-4 bg-red-50 border border-red-300 text-red-800 rounded-sm text-body-sm flex items-start gap-2">
+                <span class="material-symbols-outlined text-lg">error</span>
+                <div>
+                    <strong>Không thể khởi tạo giao dịch thanh toán:</strong> @TempData["Error"]
+                </div>
+            </div>
+        }
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <form asp-action="Process" method="post" id="gatewayForm" class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 md:p-8 flex flex-col gap-6 shadow-sm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="paymentType" value="@paymentType" />
+                <input type="hidden" name="bookingCode" value="@orderCode" />
+                <input type="hidden" name="orderId" value="@orderId" />
+                <input type="hidden" name="gateway" id="gatewayInput" value="@selectedMethod" />
+
+                <!-- 1. Chọn mức thanh toán: Cọc 30% hoặc 100% -->
+                <div>
+                    <h2 class="font-headline text-title-lg text-light-primary mb-3">1. Chọn mức thanh toán</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <label class="cursor-pointer border-2 border-light-primary bg-light-surface-container-low rounded-sm p-4 flex items-start gap-3" id="optDepositCard">
+                            <input type="radio" name="payOption" value="deposit" checked onchange="updatePayAmount(@depositAmount)" class="mt-1 accent-[#001326]" />
+                            <div>
+                                <div class="font-semibold text-light-primary">Đặt cọc giữ chỗ (30%)</div>
+                                <div class="font-mono text-title-md text-light-secondary font-bold mt-1">@Function.FormatVnd(depositAmount)</div>
+                                <div class="text-xs text-light-on-surface-variant mt-1">Phần còn lại thanh toán trực tiếp tại quầy lễ tân khi nhận phòng / sử dụng dịch vụ.</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer border border-light-outline-variant bg-white rounded-sm p-4 flex items-start gap-3" id="optFullCard">
+                            <input type="radio" name="payOption" value="full" onchange="updatePayAmount(@remainingFull)" class="mt-1 accent-[#001326]" />
+                            <div>
+                                <div class="font-semibold text-light-primary">Thanh toán toàn bộ (100%)</div>
+                                <div class="font-mono text-title-md text-light-primary font-bold mt-1">@Function.FormatVnd(remainingFull)</div>
+                                <div class="text-xs text-light-on-surface-variant mt-1">Hoàn tất toàn bộ hóa đơn ngay, ưu tiên Check-in nhanh không cần chờ đợi.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 2. Chọn cổng thanh toán -->
+                <div>
+                    <h2 class="font-headline text-title-lg text-light-primary mb-3">2. Chọn cổng thanh toán trực tuyến</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                        <button type="button" onclick="selectGateway('VietQR')" id="tab-VietQR" class="gw-tab px-3 py-3 border-2 border-light-primary bg-light-surface-container-low rounded-sm text-center text-sm font-semibold text-light-primary">
+                            <span class="material-symbols-outlined block text-2xl mb-1">qr_code_2</span>
+                            VietQR 24/7
+                        </button>
+                        <button type="button" onclick="selectGateway('VNPay')" id="tab-VNPay" class="gw-tab px-3 py-3 border border-light-outline-variant bg-white rounded-sm text-center text-sm font-semibold text-light-on-surface">
+                            <span class="material-symbols-outlined block text-2xl mb-1">account_balance</span>
+                            Cổng VNPay
+                        </button>
+                        <button type="button" onclick="selectGateway('MoMo')" id="tab-MoMo" class="gw-tab px-3 py-3 border border-light-outline-variant bg-white rounded-sm text-center text-sm font-semibold text-light-on-surface">
+                            <span class="material-symbols-outlined block text-2xl mb-1">account_balance_wallet</span>
+                            Ví MoMo
+                        </button>
+                        <button type="button" onclick="selectGateway('Card')" id="tab-Card" class="gw-tab px-3 py-3 border border-light-outline-variant bg-white rounded-sm text-center text-sm font-semibold text-light-on-surface">
+                            <span class="material-symbols-outlined block text-2xl mb-1">credit_card</span>
+                            Visa / Master
+                        </button>
+                    </div>
+
+                    <!-- Panel VietQR -->
+                    <div id="panel-VietQR" class="gw-panel p-5 bg-light-surface-container-low border border-light-outline-variant rounded-sm">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            <div class="md:col-span-5 flex flex-col items-center bg-white p-4 rounded-sm border border-light-outline-variant">
+                                <img id="vietQrImg"
+                                     src="https://img.vietqr.io/image/VCB-0101001889999-compact2.png?amount=@((long)depositAmount)&addInfo=@qrContent&accountName=@qrAccountName"
+                                     alt="Mã VietQR Khách sạn Công Chúa"
+                                     class="w-52 h-52 object-contain" />
+                                <span class="text-xs text-light-on-surface-variant mt-2 text-center">Quét mã bằng mọi ứng dụng Ngân hàng Việt Nam</span>
+                            </div>
+                            <div class="md:col-span-7 flex flex-col gap-2.5 text-body-sm">
+                                <div class="font-semibold text-light-primary text-title-sm">Thông tin chuyển khoản tự động</div>
+                                <div class="flex justify-between py-1.5 border-b border-light-outline-variant"><span>Ngân hàng</span><strong>Vietcombank — CN Nghệ An</strong></div>
+                                <div class="flex justify-between py-1.5 border-b border-light-outline-variant"><span>Số tài khoản</span><strong class="font-mono text-light-primary">0101 0018 89999</strong></div>
+                                <div class="flex justify-between py-1.5 border-b border-light-outline-variant"><span>Chủ tài khoản</span><strong>KHACH SAN CONG CHUA 5 SAO</strong></div>
+                                <div class="flex justify-between py-1.5 border-b border-light-outline-variant"><span>Số tiền cần chuyển</span><strong class="font-mono text-light-secondary" id="qrAmountText">@Function.FormatVnd(depositAmount)</strong></div>
+                                <div class="flex justify-between py-1.5"><span>Nội dung CK</span><strong class="font-mono text-emerald-700">COC @orderCode</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel VNPay -->
+                    <div id="panel-VNPay" class="gw-panel hidden p-5 bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-4">
+                        <div class="font-semibold text-light-primary">Chọn ngân hàng thanh toán qua Cổng VNPay (ATM / Internet Banking)</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+                            @foreach (var bank in new[] { "Vietcombank", "BIDV", "Techcombank", "MB Bank", "VietinBank", "Agribank" })
+                            {
+                                <label class="cursor-pointer bg-white border border-light-outline-variant rounded-sm p-3 flex items-center gap-2">
+                                    <input type="radio" name="bankName" value="@bank" @(bank == "Vietcombank" ? "checked" : "") class="accent-[#001326]" />
+                                    <span class="font-medium">@bank</span>
+                                </label>
+                            }
+                        </div>
+                        <p class="text-xs text-light-on-surface-variant">Cổng thanh toán VNPay hỗ trợ xác thực OTP 2 lớp, ghi nhận giao dịch cọc tức thời vào hệ thống Công Chúa HMS.</p>
+                    </div>
+
+                    <!-- Panel MoMo (Tác nhân bên ngoài - External Actor) -->
+                    <div id="panel-MoMo" class="gw-panel hidden p-5 bg-[#fdf2f8] border border-pink-200 rounded-sm flex flex-col gap-3 text-body-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-md bg-[#a50064] text-white font-bold flex items-center justify-center shrink-0">MoMo</div>
+                            <div>
+                                <div class="font-semibold text-[#a50064]">Thanh toán qua Ví điện tử MoMo (Cổng độc lập bên ngoài)</div>
+                                <div class="text-xs text-light-on-surface-variant">
+                                    Khi nhấn xác nhận, quý khách sẽ được chuyển hướng sang <strong>hệ thống Ví điện tử MoMo</strong> để xác thực giao dịch số tiền <strong id="momoAmountText">@Function.FormatVnd(depositAmount)</strong>.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-pink-200 rounded-sm p-3 text-xs text-light-on-surface leading-relaxed">
+                            <div>• Đơn hàng <strong>@orderCode</strong> chỉ được xác nhận thanh toán thành công sau khi Ví MoMo gửi kết quả hợp lệ (Callback/IPN có chữ ký HMAC-SHA256) về Khách sạn Công Chúa.</div>
+                            <div>• Hỗ trợ tra cứu trạng thái giao dịch và hoàn tiền qua Ví MoMo khi hủy đặt phòng theo chính sách.</div>
+                        </div>
+                        @if (isMoMoSim)
+                        {
+                            <div class="px-3 py-2 bg-amber-50 border border-amber-300 text-amber-900 rounded-sm text-xs">
+                                <strong>Chế độ mô phỏng (Localhost Mock Gateway):</strong> Kết nối tới dịch vụ Ví MoMo mô phỏng độc lập (không sử dụng tiền thật, không dùng trong môi trường production).
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Panel Visa/MasterCard -->
+                    <div id="panel-Card" class="gw-panel hidden p-5 bg-light-surface-container-low border border-light-outline-variant rounded-sm grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <label class="sm:col-span-2 flex flex-col gap-1 text-body-sm">
+                            <span class="font-semibold">Số thẻ quốc tế (Visa / MasterCard / JCB)</span>
+                            <input type="text" id="cardNumber" maxlength="19" placeholder="4532 8910 2234 5678" oninput="document.getElementById('cardLast4').value=this.value.replace(/\D/g,'').slice(-4)" class="px-3.5 py-2.5 bg-white border border-light-outline-variant rounded-sm font-mono" />
+                            <input type="hidden" name="cardLast4" id="cardLast4" value="5678" />
+                        </label>
+                        <label class="flex flex-col gap-1 text-body-sm">
+                            <span class="font-semibold">Tên chủ thẻ (không dấu)</span>
+                            <input type="text" placeholder="NGUYEN MINH ANH" class="px-3.5 py-2.5 bg-white border border-light-outline-variant rounded-sm uppercase" />
+                        </label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex flex-col gap-1 text-body-sm">
+                                <span class="font-semibold">Hết hạn</span>
+                                <input type="text" placeholder="12/28" maxlength="5" class="px-3 py-2.5 bg-white border border-light-outline-variant rounded-sm font-mono" />
+                            </label>
+                            <label class="flex flex-col gap-1 text-body-sm">
+                                <span class="font-semibold">CVV</span>
+                                <input type="password" placeholder="•••" maxlength="4" class="px-3 py-2.5 bg-white border border-light-outline-variant rounded-sm font-mono" />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-light-outline-variant">
+                    <a href="javascript:history.back()" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">← Quay lại</a>
+                    <button type="submit" id="submitPayBtn" class="px-8 py-3.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider hover:bg-light-primary-container flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">verified_user</span>
+                        <span><span id="btnActionLabel">Xác nhận thanh toán</span> <strong id="btnAmountText">@Function.FormatVnd(depositAmount)</strong></span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Tóm tắt đơn đặt -->
+            <aside class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-3 text-body-sm shadow-sm">
+                <div class="flex items-center justify-between pb-3 border-b border-light-outline-variant">
+                    <span class="font-label text-label-md uppercase tracking-wider text-light-secondary">Tóm tắt đơn hàng</span>
+                    <span class="font-mono font-bold text-light-primary">@orderCode</span>
+                </div>
+                <h3 class="font-headline text-title-lg text-light-primary">@itemTitle</h3>
+                <p class="text-light-on-surface-variant">@itemSubtitle</p>
+                <div class="pt-2 border-t border-light-outline-variant flex flex-col gap-2">
+                    <div class="flex justify-between"><span>Khách hàng</span><strong>@customerName</strong></div>
+                    <div class="flex justify-between"><span>Số điện thoại</span><strong class="font-mono">@customerPhone</strong></div>
+                    <div class="flex justify-between"><span>Tổng giá trị đơn</span><strong class="font-mono">@Function.FormatVnd(totalAmount)</strong></div>
+                    @if (alreadyPaid > 0)
+                    {
+                        <div class="flex justify-between text-emerald-700"><span>Đã thanh toán</span><strong class="font-mono">@Function.FormatVnd(alreadyPaid)</strong></div>
+                    }
+                </div>
+                <div class="mt-2 p-4 bg-light-surface-container-low border border-light-secondary rounded-sm flex justify-between items-center">
+                    <span class="font-semibold text-light-primary">Thanh toán đợt này</span>
+                    <strong class="font-mono text-title-lg text-light-secondary" id="summaryAmountText">@Function.FormatVnd(depositAmount)</strong>
+                </div>
+                <div class="text-xs text-light-on-surface-variant leading-relaxed">
+                    • Tiền cọc được trừ trực tiếp vào hóa đơn thanh toán cuối cùng.<br />
+                    • Đơn đặt phòng/dịch vụ được tự động xác nhận ngay sau khi giao dịch thành công.
+                </div>
+            </aside>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+<script>
+    const qrContent = "@qrContent";
+    const qrAccountName = "@qrAccountName";
+    function formatVnd(v) {
+        return Math.round(v).toLocaleString('vi-VN') + ' ₫';
+    }
+    function updatePayAmount(amount) {
+        const txt = formatVnd(amount);
+        document.getElementById('summaryAmountText').innerText = txt;
+        document.getElementById('btnAmountText').innerText = txt;
+        document.getElementById('qrAmountText').innerText = txt;
+        document.getElementById('momoAmountText').innerText = txt;
+        document.getElementById('vietQrImg').src =
+            `https://img.vietqr.io/image/VCB-0101001889999-compact2.png?amount=${Math.round(amount)}&addInfo=${qrContent}&accountName=${qrAccountName}`;
+        const isDep = document.querySelector('input[name="payOption"][value="deposit"]').checked;
+        document.getElementById('optDepositCard').className = isDep
+            ? 'cursor-pointer border-2 border-light-primary bg-light-surface-container-low rounded-sm p-4 flex items-start gap-3'
+            : 'cursor-pointer border border-light-outline-variant bg-white rounded-sm p-4 flex items-start gap-3';
+        document.getElementById('optFullCard').className = !isDep
+            ? 'cursor-pointer border-2 border-light-primary bg-light-surface-container-low rounded-sm p-4 flex items-start gap-3'
+            : 'cursor-pointer border border-light-outline-variant bg-white rounded-sm p-4 flex items-start gap-3';
+    }
+    function selectGateway(gw) {
+        document.getElementById('gatewayInput').value = gw;
+        document.querySelectorAll('.gw-panel').forEach(p => p.classList.add('hidden'));
+        const panel = document.getElementById('panel-' + gw);
+        if (panel) panel.classList.remove('hidden');
+        document.querySelectorAll('.gw-tab').forEach(b => {
+            b.className = 'gw-tab px-3 py-3 border border-light-outline-variant bg-white rounded-sm text-center text-sm font-semibold text-light-on-surface';
+        });
+        const activeBtn = document.getElementById('tab-' + gw);
+        if (activeBtn) {
+            activeBtn.className = 'gw-tab px-3 py-3 border-2 border-light-primary bg-light-surface-container-low rounded-sm text-center text-sm font-semibold text-light-primary';
+        }
+        const labelEl = document.getElementById('btnActionLabel');
+        if (labelEl) {
+            labelEl.innerText = gw === 'MoMo' ? 'Chuyển sang Ví MoMo thanh toán' : 'Xác nhận thanh toán';
+        }
+    }
+    selectGateway("@selectedMethod");
+    let secs = 15 * 60;
+    setInterval(() => {
+        if (secs > 0) secs--;
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        const el = document.getElementById('countdown');
+        if (el) el.innerText = m + ':' + s;
+    }, 1000);
+</script>
+}

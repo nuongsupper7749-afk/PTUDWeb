@@ -1,0 +1,133 @@
+@using CongChua.Utilities
+@{
+    ViewData["Title"] = "Kết quả Giao dịch Thanh toán";
+    var paymentType = (string)(ViewBag.PaymentType ?? "booking");
+    var orderCode = (string)(ViewBag.OrderCode ?? "");
+    var serviceOrderId = ViewBag.ServiceOrderId as int?;
+    var externalOrderId = (string)(ViewBag.ExternalOrderId ?? "");
+    var txRef = (string)(ViewBag.TransactionRef ?? "");
+    var paidAmount = (decimal)(ViewBag.PaidAmount ?? 0m);
+    var totalAmount = (decimal)(ViewBag.TotalAmount ?? 0m);
+    var remainingAmount = (decimal)(ViewBag.RemainingAmount ?? 0m);
+    var gateway = (string)(ViewBag.Gateway ?? "Chuyển khoản VietQR");
+    var status = (string)(ViewBag.Status ?? "Completed");
+    var message = (string)(ViewBag.Message ?? "");
+    var paidAt = (DateTime)(ViewBag.PaidAt ?? DateTime.Now);
+    var isMoMo = (bool)(ViewBag.IsMoMo ?? false);
+    var ipnCount = ViewBag.IpnProcessedCount as int?;
+
+    var (iconName, iconBg, badgeText, titleText) = status switch
+    {
+        "Completed" => ("verified", "bg-emerald-100 text-emerald-700", "Giao dịch thành công", "Đã xác nhận thanh toán!"),
+        "Pending" => ("hourglass_top", "bg-amber-100 text-amber-700", "Đang chờ xác nhận từ ví", "Giao dịch đang chờ xử lý"),
+        "Cancelled" => ("cancel", "bg-amber-100 text-amber-800", "Giao dịch đã hủy", "Quý khách đã hủy thanh toán"),
+        "Refunded" => ("currency_exchange", "bg-indigo-100 text-indigo-700", "Đã hoàn tiền", "Giao dịch đã được hoàn tiền"),
+        _ => ("error", "bg-red-100 text-red-700", "Giao dịch không thành công", "Thanh toán thất bại")
+    };
+}
+
+<main class="flex-1 py-16">
+    <div class="max-w-2xl mx-auto px-gutter-md lg:px-gutter-lg">
+        @if (TempData["Success"] != null)
+        {
+            <div class="mb-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-sm text-body-sm">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="mb-4 p-4 bg-red-50 border border-red-200 text-red-800 rounded-sm text-body-sm">@TempData["Error"]</div>
+        }
+
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-8 lg:p-10 flex flex-col gap-6 shadow-sm">
+            <div class="text-center flex flex-col items-center gap-3 pb-6 border-b border-light-outline-variant">
+                <div class="w-16 h-16 rounded-full @iconBg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-4xl">@iconName</span>
+                </div>
+                <span class="font-label text-label-md uppercase tracking-widest text-light-secondary">@badgeText (@status)</span>
+                <h1 class="font-display text-display-md-mobile text-light-primary">@titleText</h1>
+                <p class="text-body-md text-light-on-surface-variant">
+                    @if (status == "Completed")
+                    {
+                        <span>Cảm ơn quý khách đã thanh toán qua <strong>@gateway</strong>. Hệ thống Khách sạn Công Chúa đã xác thực kết quả giao dịch hợp lệ và cập nhật đơn của quý khách.</span>
+                    }
+                    else
+                    {
+                        <span>@(!string.IsNullOrWhiteSpace(message) ? message : "Giao dịch chưa được hoàn tất. Hệ thống không ghi nhận thanh toán thành công cho đơn này.")</span>
+                    }
+                </p>
+            </div>
+
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded-sm p-5 flex flex-col gap-3 text-body-sm">
+                <div class="flex justify-between"><span>Mã đơn hàng</span><strong class="font-mono text-light-primary">@orderCode</strong></div>
+                @if (!string.IsNullOrWhiteSpace(externalOrderId))
+                {
+                    <div class="flex justify-between"><span>Mã phiên gửi sang Ví MoMo</span><strong class="font-mono">@externalOrderId</strong></div>
+                }
+                <div class="flex justify-between"><span>Mã giao dịch cổng thanh toán</span><strong class="font-mono @(status == "Completed" ? "text-emerald-700" : "text-light-primary")">@(string.IsNullOrWhiteSpace(txRef) ? "—" : txRef)</strong></div>
+                <div class="flex justify-between"><span>Phương thức</span><strong>@gateway</strong></div>
+                <div class="flex justify-between"><span>Trạng thái đối soát</span><strong>@Function.PaymentStatusMeta(status).Label (@status)</strong></div>
+                @if (ipnCount.HasValue)
+                {
+                    <div class="flex justify-between"><span>Số lần nhận IPN từ Ví MoMo</span><strong class="font-mono">@ipnCount.Value lần</strong></div>
+                }
+                <div class="flex justify-between"><span>Thời gian cập nhật</span><strong class="font-mono">@paidAt.ToString("dd/MM/yyyy HH:mm:ss")</strong></div>
+                <div class="flex justify-between pt-2 border-t border-light-outline-variant">
+                    <span>Số tiền giao dịch đợt này</span>
+                    <strong class="font-mono text-title-md @(status == "Completed" ? "text-emerald-700" : "text-light-primary")">@Function.FormatVnd(paidAmount)</strong>
+                </div>
+                <div class="flex justify-between">
+                    <span>Tổng giá trị đơn</span>
+                    <span class="font-mono">@Function.FormatVnd(totalAmount)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Còn lại thanh toán tại khách sạn</span>
+                    <strong class="font-mono text-light-secondary">@Function.FormatVnd(remainingAmount)</strong>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                @if (isMoMo && !string.IsNullOrWhiteSpace(externalOrderId) && status == "Pending")
+                {
+                    <form asp-action="QueryStatus" method="post" class="inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="orderId" value="@externalOrderId" />
+                        <button type="submit" class="px-5 py-2.5 bg-[#a50064] text-white rounded-sm font-label text-label-lg hover:opacity-90">
+                            Tra cứu trạng thái từ Ví MoMo
+                        </button>
+                    </form>
+                }
+
+                @if (status is "Failed" or "Cancelled")
+                {
+                    <a asp-controller="Payment" asp-action="Checkout"
+                       asp-route-type="@paymentType"
+                       asp-route-code="@(paymentType == "booking" ? orderCode : null)"
+                       asp-route-orderId="@serviceOrderId"
+                       asp-route-method="MoMo"
+                       class="px-6 py-2.5 bg-light-secondary text-white rounded-sm font-label text-label-lg uppercase">
+                        Thử thanh toán lại
+                    </a>
+                }
+
+                @if (status == "Completed")
+                {
+                    <button type="button" onclick="window.print()" class="px-5 py-2.5 border border-light-outline-variant rounded-sm font-label text-label-lg hover:bg-light-surface-container-low">
+                        In biên nhận
+                    </button>
+                }
+
+                @if (paymentType == "booking")
+                {
+                    <a asp-controller="Booking" asp-action="Confirmation" asp-route-code="@orderCode" class="px-6 py-2.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase">
+                        Xem phiếu xác nhận phòng
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Service" asp-action="Dining" class="px-6 py-2.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase">
+                        Quay lại Ẩm thực &amp; Dịch vụ
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</main>

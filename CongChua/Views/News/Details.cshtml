@@ -1,0 +1,14 @@
+@model CongChua.Models.NewsPost
+@{
+    ViewData["Title"] = Model.Title;
+}
+<main class="flex-1 py-14">
+    <article class="max-w-4xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-6">
+        <a asp-action="Index" class="font-label text-label-md text-light-secondary hover:underline">← Quay lại Tin tức</a>
+        <span class="font-label text-label-md uppercase text-light-secondary">@Model.Category • @Model.PublishedAt.ToString("dd/MM/yyyy") • @Model.Author</span>
+        <h1 class="font-display text-display-md-mobile md:text-display-md text-light-primary">@Model.Title</h1>
+        <img src="@Model.ImageUrl" alt="@Model.Title" class="w-full h-[380px] object-cover rounded-md border border-light-outline-variant" />
+        <p class="font-body text-body-lg text-light-on-surface font-medium">@Model.Summary</p>
+        <div class="font-body text-body-md text-light-on-surface-variant leading-relaxed">@Model.Content</div>
+    </article>
+</main>

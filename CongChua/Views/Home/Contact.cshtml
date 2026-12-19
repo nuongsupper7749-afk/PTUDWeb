@@ -1,0 +1,237 @@
+
+@{
+    ViewData["Title"] = "Liên hệ";
+}
+
+<main class="flex-1 py-14">
+
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-12">
+
+        <!-- Thông tin liên hệ -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+
+            <div>
+
+                <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">
+                    Hỗ trợ 24/7
+                </span>
+
+                <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface mt-2">
+                    Liên hệ với chúng tôi
+                </h1>
+
+                <p class="font-body text-body-md text-light-on-surface-variant mt-2">
+                    Đội ngũ chăm sóc khách hàng luôn sẵn sàng hỗ trợ đặt phòng, tổ chức sự kiện và các yêu cầu đặc biệt.
+                </p>
+
+            </div>
+
+
+            <!-- Địa chỉ, điện thoại và email -->
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4 font-body text-body-md">
+
+                <div class="flex items-start gap-3">
+
+                    <span class="material-symbols-outlined text-light-secondary">
+                        location_on
+                    </span>
+
+                    <span>
+                        Số 18 Đại lộ Lê Nin, Thành phố Vinh, Tỉnh Nghệ An
+                    </span>
+
+                </div>
+
+                <div class="flex items-center gap-3">
+
+                    <span class="material-symbols-outlined text-light-secondary">
+                        call
+                    </span>
+
+                    <a href="tel:+842383889999"
+                       class="font-mono hover:text-light-primary">
+                        +84 238 388 9999
+                    </a>
+
+                </div>
+
+                <div class="flex items-center gap-3">
+
+                    <span class="material-symbols-outlined text-light-secondary">
+                        mail
+                    </span>
+
+                    <a href="mailto:reservations@congchua.vn"
+                       class="hover:text-light-primary">
+                        reservations@congchua.vn
+                    </a>
+
+                </div>
+
+                <div class="flex items-center gap-3">
+
+                    <span class="material-symbols-outlined text-light-secondary">
+                        schedule
+                    </span>
+
+                    <span>
+                        Lễ tân &amp; Tổng đài hỗ trợ: 24/7
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Bản đồ vị trí -->
+            <div class="bg-light-surface-container-high border border-light-outline-variant rounded-md h-56 flex flex-col items-center justify-center gap-2 text-light-on-surface-variant">
+
+                <span class="material-symbols-outlined text-headline-lg text-light-primary">
+                    map
+                </span>
+
+                <span class="font-title text-title-sm">
+                    Bản đồ vị trí: Đại lộ Lê Nin, TP. Vinh
+                </span>
+
+                <span class="font-body text-body-sm">
+                    Cách Sân bay Quốc tế Vinh 10 phút di chuyển
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Form liên hệ -->
+        <form id="contact-form"
+              asp-area=""
+              asp-controller="Home"
+              asp-action="Contact"
+              method="post"
+              class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-8 flex flex-col gap-5">
+            @Html.AntiForgeryToken()
+
+            <h2 class="font-headline text-headline-md text-light-on-surface">
+                Gửi tin nhắn cho chúng tôi
+            </h2>
+
+
+            <!-- Họ tên và Email -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                <label class="flex flex-col gap-1">
+
+                    <span class="font-label text-label-md text-light-on-surface-variant uppercase">
+                        Họ và tên *
+                    </span>
+
+                    <input type="text"
+                           id="fullName"
+                           name="fullName"
+                           required
+                           class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm">
+
+                </label>
+
+                <label class="flex flex-col gap-1">
+
+                    <span class="font-label text-label-md text-light-on-surface-variant uppercase">
+                        Email *
+                    </span>
+
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           required
+                           class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm">
+
+                </label>
+
+            </div>
+
+
+            <!-- Số điện thoại và chủ đề -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                <label class="flex flex-col gap-1">
+
+                    <span class="font-label text-label-md text-light-on-surface-variant uppercase">
+                        Số điện thoại
+                    </span>
+
+                    <input type="tel"
+                           id="phone"
+                           name="phone"
+                           class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm font-mono">
+
+                </label>
+
+                <label class="flex flex-col gap-1">
+
+                    <span class="font-label text-label-md text-light-on-surface-variant uppercase">
+                        Chủ đề
+                    </span>
+
+                    <select id="subject"
+                            name="subject"
+                            class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm">
+
+                        <option value="Đặt phòng cá nhân">
+                            Đặt phòng cá nhân
+                        </option>
+
+                        <option value="Hội nghị và Tiệc cưới">
+                            Hội nghị &amp; Tiệc cưới
+                        </option>
+
+                        <option value="Nhà hàng và Spa">
+                            Nhà hàng &amp; Spa
+                        </option>
+
+                    </select>
+
+                </label>
+
+            </div>
+
+
+            <!-- Nội dung liên hệ -->
+            <label class="flex flex-col gap-1">
+
+                <span class="font-label text-label-md text-light-on-surface-variant uppercase">
+                    Nội dung *
+                </span>
+
+                <textarea id="message"
+                          name="message"
+                          rows="5"
+                          required
+                          class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm"></textarea>
+
+            </label>
+
+
+            <!-- Thông báo -->
+            <p id="contact-ok"
+               role="status"
+               class="hidden p-3 bg-light-surface-container-low border border-light-secondary rounded-sm font-body text-body-sm">
+
+                Biểu mẫu đã được kiểm tra. Chức năng gửi liên hệ đang được phát triển.
+
+            </p>
+
+
+            <!-- Nút gửi liên hệ -->
+            <button type="submit"
+                    class="px-7 py-3 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider self-start">
+
+                Gửi liên hệ
+
+            </button>
+
+        </form>
+
+    </div>
+
+</main>

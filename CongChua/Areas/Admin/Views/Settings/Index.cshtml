@@ -1,0 +1,49 @@
+@model List<CongChua.Models.HotelSetting>
+@{
+    ViewData["Title"] = "Cài đặt hệ thống & Tin nhắn Liên hệ";
+    var msgs = ViewBag.Messages as List<CongChua.Models.ContactMessage> ?? new();
+}
+<div class="hms-grid-2">
+    <div class="hms-card">
+        <div class="hms-card-head"><h3>Cấu hình Khách sạn Công Chúa</h3></div>
+        <form asp-action="Save" method="post">
+            @Html.AntiForgeryToken()
+            @foreach (var s in Model)
+            {
+                <div class="hms-field" style="margin-bottom:12px">
+                    <label>@s.Label (@s.Key)</label>
+                    <input name="settings[@s.Key]" value="@s.Value" />
+                </div>
+            }
+            <button type="submit" class="btn-xs btn-navy" style="padding:9px 20px">Lưu cấu hình</button>
+        </form>
+    </div>
+
+    <div class="hms-card">
+        <div class="hms-card-head"><h3>Tin nhắn từ trang Liên hệ (@msgs.Count)</h3></div>
+        @if (!msgs.Any())
+        {
+            <p style="color:#5c574d">Chưa có tin nhắn liên hệ nào từ khách hàng.</p>
+        }
+        else
+        {
+            <div style="display:flex;flex-direction:column;gap:10px">
+                @foreach (var m in msgs)
+                {
+                    <div style="border:1px solid #e6dfd3;border-radius:10px;padding:12px;background:@(m.IsRead ? "#fff" : "#faf6f0")">
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                            <strong>@m.FullName — @m.Subject</strong>
+                            <small style="color:#5c574d">@m.CreatedAt.ToString("dd/MM HH:mm")</small>
+                        </div>
+                        <div style="font-size:12px;color:#765934;margin:3px 0">@m.Email • @m.Phone</div>
+                        <p style="font-size:13px;margin:6px 0">@m.Message</p>
+                        @if (!m.IsRead)
+                        {
+                            <form asp-action="MarkRead" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@m.ContactMessageId" /><button type="submit" class="btn-xs btn-soft">Đánh dấu đã đọc</button></form>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

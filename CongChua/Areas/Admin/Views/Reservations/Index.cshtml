@@ -1,0 +1,85 @@
+@model List<CongChua.Models.Booking>
+@{
+    ViewData["Title"] = "Quản lý Đặt phòng";
+    var roomTypes = ViewBag.RoomTypes as List<CongChua.Models.RoomType> ?? new();
+}
+<div class="hms-card">
+    <div class="hms-card-head">
+        <h3><i class="fa-solid fa-calendar-check"></i> Danh sách đặt phòng (@Model.Count)</h3>
+        <form method="get" class="hms-actions">
+            <input name="q" value="@ViewBag.Query" placeholder="Tìm mã đơn, tên, SĐT..." style="padding:7px 11px;border:1px solid #d5c7b2;border-radius:8px;font-size:13px" />
+            <select name="status" style="padding:7px 11px;border:1px solid #d5c7b2;border-radius:8px;font-size:13px">
+                @foreach (var s in new[] { ("All","Tất cả trạng thái"), ("Pending","Chờ xác nhận"), ("Confirmed","Đã xác nhận"), ("CheckedIn","Đang lưu trú"), ("CheckedOut","Đã trả phòng"), ("Cancelled","Đã hủy") })
+                {
+                    <option value="@s.Item1" selected="@((string)ViewBag.Status == s.Item1)">@s.Item2</option>
+                }
+            </select>
+            <button type="submit" class="btn-xs btn-navy">Lọc</button>
+        </form>
+    </div>
+
+    <div class="hms-table-wrap">
+        <table class="hms-table">
+            <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Hạng phòng &amp; Phòng</th><th>Lưu trú</th><th>Nguồn</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    var st = Function.BookingStatusMeta(b.Status);
+                    <tr>
+                        <td><strong>@b.BookingCode</strong><br/><small style="color:#5c574d">@b.CreatedAt.ToString("dd/MM HH:mm")</small></td>
+                        <td>@b.Guest?.FullName<br/><small style="color:#5c574d">@b.Guest?.Phone</small></td>
+                        <td>
+                            @foreach (var br in b.BookingRooms)
+                            {
+                                <div>@br.RoomType?.Name ×@br.Quantity @if (br.Room != null) { <strong style="color:#765934">[@br.Room.RoomNumber]</strong> }</div>
+                            }
+                        </td>
+                        <td>@b.CheckInDate.ToString("dd/MM") → @b.CheckOutDate.ToString("dd/MM/yyyy")</td>
+                        <td>@b.Source</td>
+                        <td><strong>@Function.FormatVnd(b.TotalAmount)</strong></td>
+                        <td><span class="hms-badge @st.CssClass">@st.Label</span></td>
+                        <td>
+                            <div class="hms-actions">
+                                <a asp-action="Details" asp-route-id="@b.BookingId" class="btn-xs btn-soft">Chi tiết</a>
+                                @if (b.Status == "Pending")
+                                {
+                                    <form asp-action="UpdateStatus" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@b.BookingId" /><input type="hidden" name="status" value="Confirmed" /><button class="btn-xs btn-navy" type="submit">Xác nhận</button></form>
+                                }
+                                else if (b.Status == "Confirmed")
+                                {
+                                    <form asp-action="UpdateStatus" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@b.BookingId" /><input type="hidden" name="status" value="CheckedIn" /><button class="btn-xs btn-gold" type="submit">Check-in</button></form>
+                                }
+                                else if (b.Status == "CheckedIn")
+                                {
+                                    <form asp-action="UpdateStatus" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@b.BookingId" /><input type="hidden" name="status" value="CheckedOut" /><button class="btn-xs btn-navy" type="submit">Check-out</button></form>
+                                }
+                                @if (b.Status is "Pending" or "Confirmed")
+                                {
+                                    <form asp-action="UpdateStatus" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@b.BookingId" /><input type="hidden" name="status" value="Cancelled" /><button class="btn-xs btn-danger-soft" type="submit">Hủy</button></form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Tạo đặt phòng trực tiếp tại quầy</h3></div>
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Họ tên khách *</label><input name="fullName" required /></div>
+            <div class="hms-field"><label>Email *</label><input name="email" type="email" required /></div>
+            <div class="hms-field"><label>Số điện thoại *</label><input name="phone" required /></div>
+            <div class="hms-field"><label>Hạng phòng</label><select name="roomTypeId">@foreach (var rt in roomTypes){<option value="@rt.RoomTypeId">@rt.Name (@Function.FormatVnd(rt.BasePrice))</option>}</select></div>
+            <div class="hms-field"><label>Nhận phòng</label><input name="checkIn" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div>
+            <div class="hms-field"><label>Trả phòng</label><input name="checkOut" type="date" value="@DateTime.Today.AddDays(2).ToString("yyyy-MM-dd")" required /></div>
+            <div class="hms-field"><label>Số phòng</label><input name="quantity" type="number" min="1" max="5" value="1" /></div>
+            <div class="hms-field"><label>Ghi chú</label><input name="specialRequests" placeholder="Yêu cầu đặc biệt..." /></div>
+        </div>
+        <button type="submit" class="btn-xs btn-navy"><i class="fa-solid fa-plus"></i> Lưu đặt phòng</button>
+    </form>
+</div>

@@ -1,0 +1,37 @@
+@model List<CongChua.Models.Guest>
+@{ ViewData["Title"] = "Hồ sơ Khách hàng (CRM)"; }
+<div class="hms-card">
+    <div class="hms-card-head">
+        <h3>Danh sách khách hàng &amp; Hội viên (@Model.Count)</h3>
+        <form method="get" class="hms-actions">
+            <input name="q" value="@ViewBag.Query" placeholder="Tìm tên, email, SĐT..." style="padding:7px 11px;border:1px solid #d5c7b2;border-radius:8px;font-size:13px" />
+            <button type="submit" class="btn-xs btn-navy">Tìm</button>
+        </form>
+    </div>
+    <div class="hms-table-wrap">
+        <table class="hms-table">
+            <thead><tr><th>Khách hàng</th><th>Liên hệ</th><th>Quốc tịch</th><th>Hạng hội viên</th><th>Điểm</th><th>Số đơn</th><th>Nâng hạng nhanh</th></tr></thead>
+            <tbody>
+                @foreach (var g in Model)
+                {
+                    <tr>
+                        <td><strong>@g.FullName</strong><br/><small style="color:#5c574d">@g.Preferences</small></td>
+                        <td>@g.Email<br/><small>@g.Phone</small></td>
+                        <td>@g.Nationality</td>
+                        <td><span class="hms-badge badge-primary">@g.LoyaltyTier</span></td>
+                        <td><strong>@g.LoyaltyPoints.ToString("N0")</strong></td>
+                        <td>@g.Bookings.Count</td>
+                        <td>
+                            <form asp-action="UpdateTier" method="post" class="hms-actions">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@g.GuestId" />
+                                <select name="loyaltyTier" style="padding:4px 8px;border:1px solid #d5c7b2;border-radius:6px;font-size:12px">
+                                    @foreach (var t in new[] { "Member","Silver","Gold","Platinum" }){<option value="@t" selected="@(g.LoyaltyTier == t)">@t</option>}
+                                </select>
+                                <button type="submit" class="btn-xs btn-soft">Lưu</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

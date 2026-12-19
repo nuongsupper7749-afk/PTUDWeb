@@ -1,0 +1,22 @@
+@model List<CongChua.Models.Department>
+@{ ViewData["Title"] = "Cơ cấu Bộ phận"; }
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Các bộ phận Khách sạn Công Chúa (@Model.Count)</h3></div>
+    <table class="hms-table">
+        <thead><tr><th>Mã</th><th>Tên bộ phận</th><th>Trưởng bộ phận</th><th>Nhân sự</th><th>Ngân sách/tháng</th><th>Mô tả</th></tr></thead>
+        <tbody>@foreach (var d in Model){<tr><td><strong>@d.Code</strong></td><td><strong>@d.Name</strong></td><td>@d.HeadName</td><td>@d.Employees.Count NV</td><td>@Function.FormatVnd(d.MonthlyBudget)</td><td>@d.Description</td></tr>}</tbody>
+    </table>
+</div>
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Thêm bộ phận mới</h3></div>
+    <form asp-action="Create" method="post">@Html.AntiForgeryToken()
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Mã *</label><input name="Code" placeholder="SEC" required /></div>
+            <div class="hms-field"><label>Tên bộ phận *</label><input name="Name" required /></div>
+            <div class="hms-field"><label>Trưởng bộ phận</label><input name="HeadName" /></div>
+            <div class="hms-field"><label>Ngân sách tháng</label><input name="MonthlyBudget" type="number" value="150000000" /></div>
+            <div class="hms-field"><label>Mô tả</label><input name="Description" /></div>
+        </div>
+        <button type="submit" class="btn-xs btn-navy">Thêm bộ phận</button>
+    </form>
+</div>

@@ -1,0 +1,79 @@
+@model List<CongChua.Models.Room>
+@{
+    ViewData["Title"] = "Tiền sảnh & Lễ tân";
+    var arrivals = ViewBag.Arrivals as List<CongChua.Models.Booking> ?? new();
+    var inHouse = ViewBag.InHouse as List<CongChua.Models.Booking> ?? new();
+}
+<div class="hms-grid-2">
+    <div class="hms-card">
+        <div class="hms-card-head"><h3>Khách sắp đến / Chờ nhận phòng (@arrivals.Count)</h3></div>
+        <div class="hms-table-wrap">
+            <table class="hms-table">
+                <thead><tr><th>Mã đơn</th><th>Khách</th><th>Ngày đến</th><th>Thao tác</th></tr></thead>
+                <tbody>
+                    @foreach (var b in arrivals)
+                    {
+                        <tr>
+                            <td><strong>@b.BookingCode</strong></td>
+                            <td>@b.Guest?.FullName<br/><small>@string.Join(", ", b.BookingRooms.Select(x => x.RoomType?.Name))</small></td>
+                            <td>@b.CheckInDate.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <form asp-controller="Reservations" asp-action="UpdateStatus" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@b.BookingId" />
+                                    <input type="hidden" name="status" value="CheckedIn" />
+                                    <button type="submit" class="btn-xs btn-gold">Check-in</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="hms-card">
+        <div class="hms-card-head"><h3>Khách đang lưu trú (@inHouse.Count)</h3></div>
+        <div class="hms-table-wrap">
+            <table class="hms-table">
+                <thead><tr><th>Mã đơn</th><th>Khách</th><th>Ngày đi</th><th>Thao tác</th></tr></thead>
+                <tbody>
+                    @foreach (var b in inHouse)
+                    {
+                        <tr>
+                            <td><strong>@b.BookingCode</strong></td>
+                            <td>@b.Guest?.FullName<br/><small>@string.Join(", ", b.BookingRooms.Select(x => x.Room?.RoomNumber ?? x.RoomType?.Name))</small></td>
+                            <td>@b.CheckOutDate.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <form asp-controller="Reservations" asp-action="UpdateStatus" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@b.BookingId" />
+                                    <input type="hidden" name="status" value="CheckedOut" />
+                                    <button type="submit" class="btn-xs btn-navy">Check-out</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Bảng phòng trực quan toàn khách sạn (@Model.Count phòng)</h3></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
+        @foreach (var r in Model)
+        {
+            var m = Function.RoomStatusMeta(r.Status);
+            <div style="border:1px solid #e6dfd3;border-radius:12px;padding:14px;background:#faf6f0">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <strong style="font-size:16px;color:#001326">@r.RoomNumber</strong>
+                    <span class="hms-badge @m.CssClass">@m.Label</span>
+                </div>
+                <div style="font-size:12px;color:#5c574d;margin:6px 0">@r.RoomType?.Name</div>
+                <div style="font-size:11.5px;color:#765934">@r.Building?.Code • @Function.FormatVnd(r.RoomType?.BasePrice ?? 0)</div>
+            </div>
+        }
+    </div>
+</div>

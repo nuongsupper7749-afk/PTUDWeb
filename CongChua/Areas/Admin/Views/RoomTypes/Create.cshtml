@@ -1,0 +1,22 @@
+@model CongChua.Models.RoomType
+@{ ViewData["Title"] = "Thêm hạng phòng"; }
+<div class="hms-card" style="max-width:760px">
+    <div class="hms-card-head"><h3>Thêm hạng phòng mới</h3><a asp-action="Index" class="btn-xs btn-soft">← Quay lại</a></div>
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Mã *</label><input asp-for="Code" placeholder="RT-VIP" required /></div>
+            <div class="hms-field"><label>Tên hạng phòng *</label><input asp-for="Name" required /></div>
+            <div class="hms-field"><label>Phân khúc</label><input asp-for="Category" value="Suite" /></div>
+            <div class="hms-field"><label>Giá cơ bản (VNĐ)</label><input asp-for="BasePrice" type="number" step="50000" required /></div>
+            <div class="hms-field"><label>Giá cuối tuần (VNĐ)</label><input asp-for="WeekendPrice" type="number" step="50000" required /></div>
+            <div class="hms-field"><label>Diện tích (m²)</label><input asp-for="AreaSqm" type="number" /></div>
+            <div class="hms-field"><label>Số người lớn</label><input asp-for="MaxAdults" type="number" /></div>
+            <div class="hms-field"><label>Loại giường</label><input asp-for="BedType" /></div>
+            <div class="hms-field"><label>Hướng nhìn</label><input asp-for="ViewType" /></div>
+            <div class="hms-field"><label>Đường dẫn ảnh</label><input asp-for="ImageUrl" /></div>
+        </div>
+        <div class="hms-field" style="margin-bottom:12px"><label>Mô tả ngắn</label><textarea asp-for="ShortDescription" rows="2"></textarea></div>
+        <button type="submit" class="btn-xs btn-navy" style="padding:9px 20px">Lưu hạng phòng</button>
+    </form>
+</div>

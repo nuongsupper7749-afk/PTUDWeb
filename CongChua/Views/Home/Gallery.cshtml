@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = "Thư viện hình ảnh";
+    var items = new[] {
+        ("architecture", "/assets/img/hotel-exterior.jpg", "Kiến trúc mặt tiền lúc hoàng hôn"),
+        ("architecture", "/assets/img/grand-lobby.jpg", "Đại sảnh lễ tân đá cẩm thạch"),
+        ("rooms", "/assets/img/room-deluxe-king.jpg", "Phòng Deluxe King hướng sông Lam"),
+        ("rooms", "/assets/img/room-executive-twin.jpg", "Phòng Executive Twin City View"),
+        ("rooms", "/assets/img/room-junior-suite.jpg", "Công Chúa Junior Suite"),
+        ("rooms", "/assets/img/room-presidential-suite.jpg", "Phòng khách Presidential Suite"),
+        ("dining", "/assets/img/dining-lorangerie.jpg", "Nhà hàng L'Orangerie All-Day Dining"),
+        ("dining", "/assets/img/dining-cantonese.jpg", "Ẩm thực tinh tuyển Á – Âu"),
+        ("dining", "/assets/img/dining-sky-lounge.jpg", "Lam River Sky Lounge tầng thượng"),
+        ("facilities", "/assets/img/facility-infinity-pool.jpg", "Hồ bơi vô cực hướng sông Lam"),
+        ("facilities", "/assets/img/facility-spa.jpg", "Phòng trị liệu Công Chúa Spa"),
+        ("facilities", "/assets/img/facility-ballroom.jpg", "Đại sảnh hội nghị Grand Ballroom")
+    };
+}
+<main class="flex-1 py-16">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Bộ sưu tập hình ảnh</span>
+                <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface mt-2">Không gian Khách sạn Công Chúa</h1>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="filterGallery('all', this)" class="gal-tab px-4 py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md">Tất cả</button>
+                <button type="button" onclick="filterGallery('rooms', this)" class="gal-tab px-4 py-2 rounded-sm border border-light-outline-variant text-light-on-surface-variant font-label text-label-md">Phòng nghỉ</button>
+                <button type="button" onclick="filterGallery('dining', this)" class="gal-tab px-4 py-2 rounded-sm border border-light-outline-variant text-light-on-surface-variant font-label text-label-md">Nhà hàng</button>
+                <button type="button" onclick="filterGallery('facilities', this)" class="gal-tab px-4 py-2 rounded-sm border border-light-outline-variant text-light-on-surface-variant font-label text-label-md">Tiện ích</button>
+                <button type="button" onclick="filterGallery('architecture', this)" class="gal-tab px-4 py-2 rounded-sm border border-light-outline-variant text-light-on-surface-variant font-label text-label-md">Kiến trúc</button>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach (var (cat, src, caption) in items)
+            {
+                <figure data-cat="@cat" class="gal-item rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">
+                    <img src="@src" alt="@caption" class="w-full h-64 object-cover" />
+                    <figcaption class="p-3.5 font-body text-body-sm text-light-on-surface-variant">@caption</figcaption>
+                </figure>
+            }
+        </div>
+    </div>
+</main>

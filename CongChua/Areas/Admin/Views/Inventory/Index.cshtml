@@ -1,0 +1,48 @@
+@model List<CongChua.Models.Inventory>
+@{
+    ViewData["Title"] = "Quản lý Kho vật tư";
+    var suppliers = ViewBag.Suppliers as List<CongChua.Models.Supplier> ?? new();
+}
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Tồn kho vật tư &amp; nguyên liệu (@Model.Count)</h3></div>
+    <div class="hms-table-wrap">
+        <table class="hms-table">
+            <thead><tr><th>SKU</th><th>Tên vật tư</th><th>Nhóm</th><th>Nhà cung cấp</th><th>Tồn kho</th><th>Đơn giá</th><th>Nhập / Xuất nhanh</th></tr></thead>
+            <tbody>
+                @foreach (var i in Model)
+                {
+                    var low = i.QuantityInStock <= i.MinStockLevel;
+                    <tr>
+                        <td><strong>@i.Sku</strong></td>
+                        <td>@i.Name @if (low) { <span class="hms-badge badge-danger">Sắp hết</span> }</td>
+                        <td>@i.Category</td>
+                        <td>@i.Supplier?.Name</td>
+                        <td><strong>@i.QuantityInStock</strong> @i.Unit <small>(Min: @i.MinStockLevel)</small></td>
+                        <td>@Function.FormatVnd(i.UnitCost)</td>
+                        <td>
+                            <div class="hms-actions">
+                                <form asp-action="AdjustStock" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@i.InventoryId" /><input type="hidden" name="delta" value="10" /><button type="submit" class="btn-xs btn-navy">+10</button></form>
+                                <form asp-action="AdjustStock" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@i.InventoryId" /><input type="hidden" name="delta" value="-5" /><button type="submit" class="btn-xs btn-soft">-5</button></form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="hms-card">
+    <div class="hms-card-head"><h3>Thêm vật tư kho</h3></div>
+    <form asp-action="Create" method="post">@Html.AntiForgeryToken()
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Mã SKU *</label><input name="Sku" required /></div>
+            <div class="hms-field"><label>Tên vật tư *</label><input name="Name" required /></div>
+            <div class="hms-field"><label>Nhóm</label><input name="Category" value="Buồng phòng" /></div>
+            <div class="hms-field"><label>Đơn vị</label><input name="Unit" value="Bộ" /></div>
+            <div class="hms-field"><label>Số lượng</label><input name="QuantityInStock" type="number" value="50" /></div>
+            <div class="hms-field"><label>Đơn giá</label><input name="UnitCost" type="number" value="50000" /></div>
+            <div class="hms-field"><label>Nhà cung cấp</label><select name="SupplierId">@foreach (var s in suppliers){<option value="@s.SupplierId">@s.Name</option>}</select></div>
+        </div>
+        <button type="submit" class="btn-xs btn-navy">Lưu vật tư</button>
+    </form>
+</div>

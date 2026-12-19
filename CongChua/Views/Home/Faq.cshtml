@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Câu hỏi thường gặp";
+    var faqs = new[] {
+        ("Giờ nhận phòng và trả phòng tiêu chuẩn là mấy giờ?", "Giờ nhận phòng từ 14:00 và giờ trả phòng trước 12:00 trưa. Quý khách có thể yêu cầu nhận phòng sớm hoặc trả phòng muộn tùy tình trạng phòng thực tế."),
+        ("Khách sạn có dịch vụ đưa đón sân bay Vinh không?", "Có. Khách sạn Công Chúa cung cấp dịch vụ xe sang đưa đón Sân bay Quốc tế Vinh (cách 15 phút di chuyển). Miễn phí cho khách đặt Presidential Suite."),
+        ("Giá phòng đã bao gồm bữa sáng và tiện ích chưa?", "Tất cả hạng phòng đều bao gồm buffet sáng chuẩn 5 sao tại L'Orangerie All-Day Dining, hồ bơi vô cực tầng thượng, phòng Gym 24/7 và Wi-Fi tốc độ cao."),
+        ("Chính sách hủy hoặc thay đổi lịch đặt phòng như thế nào?", "Quý khách được miễn phí hủy hoặc đổi ngày trước 48 giờ so với thời điểm nhận phòng (14:00). Liên hệ +84 238 388 9999 để được hỗ trợ ngay.")
+    };
+}
+<main class="flex-1 py-16">
+    <div class="max-w-4xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-6">
+        <div>
+            <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Hỗ trợ khách hàng</span>
+            <h1 class="font-display text-display-md-mobile text-light-primary mt-2">Câu hỏi thường gặp (FAQ)</h1>
+        </div>
+        @foreach (var (q, a) in faqs)
+        {
+            <details open class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6">
+                <summary class="font-headline text-title-lg text-light-primary cursor-pointer">@q</summary>
+                <p class="font-body text-body-md text-light-on-surface-variant mt-3">@a</p>
+            </details>
+        }
+    </div>
+</main>

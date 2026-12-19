@@ -1,0 +1,120 @@
+@model CongChua.Models.Guest?
+@using CongChua.Utilities
+@{
+    ViewData["Title"] = "Tài khoản hội viên";
+    var user = ViewBag.User as CongChua.Models.User;
+    var bookings = ViewBag.Bookings as List<CongChua.Models.Booking> ?? new();
+}
+<main class="flex-1 py-12">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <aside class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+            <div class="flex items-center gap-4 pb-4 border-b border-light-outline-variant">
+                <div class="w-14 h-14 rounded-full bg-light-primary text-light-secondary-container flex items-center justify-center font-headline text-headline-sm">
+                    @((user?.FullName ?? "CC").Substring(0, 1).ToUpper())
+                </div>
+                <div>
+                    <h1 class="font-headline text-title-lg text-light-primary">@(user?.FullName ?? Model?.FullName)</h1>
+                    <p class="font-body text-body-sm text-light-on-surface-variant">@user?.Email</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="p-3 bg-light-surface-container-low rounded-sm">
+                    <span class="block text-xs text-light-on-surface-variant uppercase">Hạng hội viên</span>
+                    <strong class="font-headline text-title-md text-light-secondary">@(Model?.LoyaltyTier ?? "Member")</strong>
+                </div>
+                <div class="p-3 bg-light-surface-container-low rounded-sm">
+                    <span class="block text-xs text-light-on-surface-variant uppercase">Điểm tích lũy</span>
+                    <strong class="font-mono text-title-md text-light-primary">@((Model?.LoyaltyPoints ?? 0).ToString("N0"))</strong>
+                </div>
+            </div>
+            <form asp-action="Logout" method="post" class="pt-2">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="w-full py-2.5 border border-light-outline-variant rounded-sm font-label text-label-md hover:bg-light-surface-container-low">Đăng xuất</button>
+            </form>
+        </aside>
+
+        <div class="lg:col-span-8 flex flex-col gap-8">
+            <!-- Booking History -->
+            <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-headline text-headline-sm text-light-primary">Lịch sử đặt phòng (@bookings.Count)</h2>
+                    <a asp-controller="Booking" asp-action="Index" class="px-4 py-2 bg-light-primary text-light-on-primary rounded-sm font-label text-label-md">Đặt phòng mới</a>
+                </div>
+                @if (!bookings.Any())
+                {
+                    <p class="text-body-md text-light-on-surface-variant">Quý khách chưa có đơn đặt phòng nào.</p>
+                }
+                else
+                {
+                    <div class="flex flex-col gap-3">
+                        @foreach (var b in bookings)
+                        {
+                            var meta = Function.BookingStatusMeta(b.Status);
+                            <div class="p-4 border border-light-outline-variant rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <strong class="font-mono text-light-primary">@b.BookingCode</strong>
+                                        <span class="px-2.5 py-0.5 text-xs rounded-sm bg-light-surface-container-low text-light-secondary font-semibold">@meta.Label</span>
+                                    </div>
+                                    <p class="text-body-sm text-light-on-surface-variant mt-1">
+                                        @string.Join(", ", b.BookingRooms.Select(r => $"{r.RoomType?.Name} ×{r.Quantity}"))
+                                        • @b.CheckInDate.ToString("dd/MM/yyyy") → @b.CheckOutDate.ToString("dd/MM/yyyy")
+                                        @if (b.DepositAmount > 0)
+                                        {
+                                            <span class="text-emerald-700 font-semibold"> • Đã cọc: @Function.FormatVnd(b.DepositAmount)</span>
+                                        }
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <strong class="font-mono text-light-primary">@Function.FormatVnd(b.TotalAmount)</strong>
+                                    @if (b.DepositAmount < b.TotalAmount && b.Status is "Pending" or "Confirmed")
+                                    {
+                                        <a asp-controller="Payment" asp-action="Checkout" asp-route-type="booking" asp-route-code="@b.BookingCode"
+                                           class="px-3 py-1.5 text-xs bg-light-secondary text-white rounded-sm font-semibold hover:opacity-90">
+                                            @(b.DepositAmount > 0 ? "Thanh toán tiếp" : "Đặt cọc 30%")
+                                        </a>
+                                    }
+                                    @if (b.Status == "Pending")
+                                    {
+                                        <form asp-action="CancelBooking" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookingId" value="@b.BookingId" />
+                                            <button type="submit" class="px-3 py-1.5 text-xs border border-red-300 text-red-700 rounded-sm hover:bg-red-50">Hủy đơn</button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <!-- Update Profile -->
+            <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6">
+                <h2 class="font-headline text-headline-sm text-light-primary mb-4">Cập nhật hồ sơ cá nhân</h2>
+                <form asp-action="UpdateProfile" method="post" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    @Html.AntiForgeryToken()
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">Họ và tên</span>
+                        <input name="fullName" value="@(Model?.FullName ?? user?.FullName)" required class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">Số điện thoại</span>
+                        <input name="phone" value="@(Model?.Phone ?? user?.Phone)" required class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm font-mono" />
+                    </label>
+                    <label class="flex flex-col gap-1 sm:col-span-2">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">Địa chỉ</span>
+                        <input name="address" value="@Model?.Address" class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                    </label>
+                    <label class="flex flex-col gap-1 sm:col-span-2">
+                        <span class="font-label text-label-md uppercase text-light-on-surface-variant">Sở thích lưu trú</span>
+                        <input name="preferences" value="@Model?.Preferences" placeholder="Tầng cao, gối lông vũ, phòng yên tĩnh..." class="px-3.5 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm" />
+                    </label>
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="px-6 py-2.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase">Lưu thay đổi</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
