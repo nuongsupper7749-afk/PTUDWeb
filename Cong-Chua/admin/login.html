@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập Quản trị — Khách sạn Công Chúa HMS</title>
+    <link rel="icon" type="image/svg+xml" href="img/cong-chua-mark.svg" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { min-height: 100vh; background: #FAF6F0; color: #1E1B15; font-family: 'Inter', sans-serif; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .card { width: 100%; max-width: 440px; background: #fff; border: 1px solid #E6DFD3; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,19,38,.12); }
+        .head { background: linear-gradient(135deg, #001326, #14283D); color: #FFF8F0; padding: 28px 24px; text-align: center; }
+        .head img { width: 52px; height: 52px; border-radius: 12px; margin-bottom: 10px; }
+        .head h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 600; }
+        .head p { font-size: 12.5px; color: #E8C493; margin-top: 4px; }
+        .body { padding: 24px; }
+        .field { margin-bottom: 14px; }
+        .field label { display: block; font-size: 12.5px; font-weight: 600; color: #14283D; margin-bottom: 5px; }
+        .field input { width: 100%; padding: 10px 12px; border: 1px solid #D5C7B2; border-radius: 9px; font-size: 13.5px; }
+        .field input:focus { outline: none; border-color: #8C6D46; box-shadow: 0 0 0 3px rgba(140,109,70,.16); }
+        .btn { width: 100%; padding: 11px; border: none; border-radius: 9px; background: #001326; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .btn:hover { background: #14283D; }
+        .err { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 14px; display: none; }
+        .hint { margin-top: 16px; padding: 12px; background: #FAF6F0; border: 1px solid #E6DFD3; border-radius: 10px; font-size: 12px; color: #5C574D; line-height: 1.6; }
+        .hint code { background: #fff; padding: 1px 5px; border-radius: 4px; color: #001326; }
+        .foot { margin-top: 14px; text-align: center; font-size: 12.5px; }
+        .foot a { color: #765934; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body data-page="login">
+<div class="card">
+    <div class="head">
+        <img src="img/cong-chua-mark.svg" alt="Công Chúa" />
+        <h1>Khách sạn Công Chúa HMS</h1>
+        <p>Cổng Quản trị &amp; Vận hành Khách sạn 5★</p>
+    </div>
+    <form class="body" id="loginForm">
+        <div class="err" id="loginError"></div>
+        <div class="field">
+            <label for="UsernameOrEmail">Email hoặc tên đăng nhập</label>
+            <input id="UsernameOrEmail" name="UsernameOrEmail" placeholder="admin@congchuahotel.vn" required />
+        </div>
+        <div class="field">
+            <label for="Password">Mật khẩu</label>
+            <input id="Password" name="Password" type="password" placeholder="Nhập mật khẩu..." required />
+        </div>
+        <button type="submit" class="btn"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập hệ thống</button>
+
+        <div class="hint">
+            <strong style="color:#001326">Tài khoản Demo Công Chúa HMS (Phân quyền RBAC):</strong><br/>
+            • Quản trị (Admin): <code>admin@congchuahotel.vn</code> / <code>CC-Admin#2026!</code><br/>
+            • Quản lý (Manager): <code>manager@congchuahotel.vn</code> / <code>CC-Manager#2026!</code><br/>
+            • Lễ tân (Staff): <code>reception@congchuahotel.vn</code> / <code>CC-Staff#2026!</code>
+        </div>
+        <div class="foot">
+            <a href="../test/index.html">← Quay về website khách hàng</a>
+        </div>
+    </form>
+</div>
+<script src="js/admin-store.js"></script>
+<script>
+(function () {
+    const A = window.CongChuaAdmin;
+    function redirectByRole(roles, returnUrl) {
+        if (returnUrl && !returnUrl.includes('login.html') && !returnUrl.includes('://')) {
+            window.location.replace(returnUrl);
+            return;
+        }
+        if (roles.includes('Admin') || roles.includes('Manager')) {
+            window.location.replace('index.html');
+        } else {
+            window.location.replace('front-office.html');
+        }
+    }
+
+    const existing = A.getSession();
+    const params = new URLSearchParams(window.location.search);
+    if (existing && Array.isArray(existing.roles) && !params.has('denied')) {
+        redirectByRole(existing.roles, null);
+        return;
+    }
+
+    const form = document.getElementById('loginForm');
+    const errBox = document.getElementById('loginError');
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const u = document.getElementById('UsernameOrEmail').value;
+        const p = document.getElementById('Password').value;
+        const res = A.login(u, p);
+        if (!res.ok) {
+            errBox.textContent = res.error;
+            errBox.style.display = 'block';
+            return;
+        }
+        redirectByRole(res.session.roles, params.get('returnUrl'));
+    });
+})();
+</script>
+</body>
+</html>

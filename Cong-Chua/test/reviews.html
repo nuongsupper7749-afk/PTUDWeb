@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đánh giá khách hàng — Công Chúa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Raleway:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg h-20 flex items-center justify-between">
+        <a href="index.html" class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-light-primary text-light-on-primary rounded-sm flex items-center justify-center border border-light-secondary"><span class="font-headline text-title-lg">C</span></div>
+          <div class="flex flex-col"><span class="font-headline text-title-md text-light-primary tracking-widest uppercase">Công Chúa</span><span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Grand Hotel</span></div>
+        </a>
+        <nav class="hidden xl:flex items-center gap-6">
+          <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Trang chủ</a>
+          <a href="rooms.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Phòng nghỉ</a>
+          <a href="reviews.html" class="font-label text-label-lg text-light-primary border-b-2 border-light-secondary pb-1">Đánh giá</a>
+          <a href="contact.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Liên hệ</a>
+        </nav>
+        <a href="booking.html" class="px-5 py-2.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase">Đặt phòng ngay</a>
+      </div>
+    </header>
+
+    <main class="flex-1 py-14">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-10">
+        <!-- Overall Score -->
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Đánh giá từ khách lưu trú</span>
+            <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface mt-1">4.9 / 5.0 Tuyệt vời</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1">Tổng hợp từ 428 nhận xét xác thực sau kỳ lưu trú.</p>
+          </div>
+          <select id="star-filter" onchange="filterStars()" class="px-4 py-2.5 bg-light-surface border border-light-outline-variant rounded-sm font-body text-body-md">
+            <option value="all">Tất cả số sao</option>
+            <option value="5">5 sao</option>
+            <option value="4">4 sao</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <article data-stars="5" class="rev-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-3">
+              <div class="flex items-center justify-between"><span class="font-title text-title-md">Trần Quốc Bảo</span><span class="font-mono text-body-sm text-light-secondary">5 ★ • 12/11/2026</span></div>
+              <p class="font-body text-body-md text-light-on-surface-variant">“Phòng Deluxe hướng sông yên tĩnh, giường êm và đội ngũ lễ tân hỗ trợ nhận phòng nhanh chóng.”</p>
+            </article>
+            <article data-stars="5" class="rev-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-3">
+              <div class="flex items-center justify-between"><span class="font-title text-title-md">Nguyễn Thảo Vy</span><span class="font-mono text-body-sm text-light-secondary">5 ★ • 29/10/2026</span></div>
+              <p class="font-body text-body-md text-light-on-surface-variant">“Hồ bơi vô cực rất đẹp vào buổi hoàng hôn. Buffet sáng đa dạng, nhân viên nhà hàng thân thiện.”</p>
+            </article>
+            <article data-stars="4" class="rev-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-3">
+              <div class="flex items-center justify-between"><span class="font-title text-title-md">Phạm Đức Minh</span><span class="font-mono text-body-sm text-light-secondary">4 ★ • 14/10/2026</span></div>
+              <p class="font-body text-body-md text-light-on-surface-variant">“Vị trí thuận tiện đi lại trung tâm thành phố Vinh, hầm đỗ xe rộng rãi và an toàn.”</p>
+            </article>
+          </div>
+
+          <form onsubmit="event.preventDefault(); document.getElementById(&#39;rev-ok&#39;).classList.remove(&#39;hidden&#39;);" class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+            <h2 class="font-headline text-headline-sm text-light-on-surface">Gửi đánh giá của bạn</h2>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant uppercase">Họ và tên</span><input type="text" required class="px-3 py-2 bg-light-surface border border-light-outline-variant rounded-sm"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant uppercase">Xếp hạng</span><select class="px-3 py-2 bg-light-surface border border-light-outline-variant rounded-sm"><option>5 sao — Tuyệt vời</option><option>4 sao — Hài lòng</option><option>3 sao — Bình thường</option></select></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant uppercase">Nội dung đánh giá</span><textarea rows="4" required class="px-3 py-2 bg-light-surface border border-light-outline-variant rounded-sm"></textarea></label>
+            <p id="rev-ok" class="hidden font-body text-body-sm text-light-secondary">Cảm ơn quý khách đã gửi đánh giá.</p>
+            <button type="submit" class="py-3 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider">Gửi đánh giá</button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bg-light-primary text-light-on-primary border-t border-light-on-primary-container/30">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-10 flex flex-col md:flex-row items-center justify-between gap-4 font-body text-body-sm text-light-inverse-on-surface">
+        <span>© 2026 Công Chúa • +84 238 388 9999</span>
+        <div class="flex gap-6"><a href="policies.html">Chính sách</a><a href="faq.html">FAQ</a><a href="contact.html">Liên hệ</a></div>
+      </div>
+    </footer>
+  </div>
+
+
+  <script src="js/main.js"></script>
+</body></html>

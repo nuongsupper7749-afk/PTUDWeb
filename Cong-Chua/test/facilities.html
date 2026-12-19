@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiện ích — Công Chúa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Raleway:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg h-20 flex items-center justify-between gap-gutter-md">
+        <a href="index.html" class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-light-primary text-light-on-primary rounded-sm flex items-center justify-center border border-light-secondary"><span class="font-headline text-title-lg">C</span></div>
+          <div class="flex flex-col"><span class="font-headline text-title-md text-light-primary tracking-widest uppercase">Công Chúa</span><span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Grand Hotel</span></div>
+        </a>
+        <nav class="hidden xl:flex items-center gap-6">
+          <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Trang chủ</a>
+          <a href="about.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Giới thiệu</a>
+          <a href="rooms.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Phòng nghỉ</a>
+          <a href="dining.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Nhà hàng</a>
+          <a href="facilities.html" class="font-label text-label-lg text-light-primary border-b-2 border-light-secondary pb-1">Tiện ích</a>
+          <a href="offers.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Ưu đãi</a>
+          <a href="gallery.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Thư viện</a>
+          <a href="contact.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Liên hệ</a>
+        </nav>
+        <a href="booking.html" class="px-5 py-2.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase">Đặt phòng ngay</a>
+      </div>
+    </header>
+
+    <main class="flex-1 py-14">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-14">
+        <div class="max-w-2xl">
+          <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Trải nghiệm 5 sao</span>
+          <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface mt-2">Tiện ích &amp; Dịch vụ Khách sạn</h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant mt-2">Hệ thống tiện ích toàn diện được thiết kế cho sự thư giãn, rèn luyện sức khỏe và hội nghị cấp cao.</p>
+        </div>
+
+        <!-- 1. Infinity Pool -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 rounded-md overflow-hidden border border-light-outline-variant"><img src="img/facility-infinity-pool.jpg" alt="Hồ bơi vô cực" class="w-full h-80 object-cover"></div>
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <span class="material-symbols-outlined text-light-secondary text-headline-md">pool</span>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Hồ bơi vô cực nước ấm</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Nằm tại tầng thượng với hệ thống gia nhiệt ổn định quanh năm, khu vực ghế tắm nắng riêng tư và quầy bar phục vụ đồ uống nhiệt đới.</p>
+            <p class="font-mono text-body-sm text-light-primary">Giờ mở cửa: 06:00 – 21:00 • Miễn phí cho khách lưu trú</p>
+          </div>
+        </section>
+
+        <!-- 2. Spa -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 flex flex-col gap-3 order-2 lg:order-1">
+            <span class="material-symbols-outlined text-light-secondary text-headline-md">spa</span>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Công Chúa Spa &amp; Wellness</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">8 phòng trị liệu riêng biệt kết hợp liệu pháp massage đá nóng, tinh dầu thảo mộc bản địa, phòng xông hơi khô và bể sục Jacuzzi.</p>
+            <p class="font-mono text-body-sm text-light-primary">Giờ mở cửa: 09:00 – 22:00 • Tầng 4</p>
+          </div>
+          <div class="lg:col-span-7 rounded-md overflow-hidden border border-light-outline-variant order-1 lg:order-2"><img src="img/facility-spa.jpg" alt="Công Chúa Spa" class="w-full h-80 object-cover"></div>
+        </section>
+
+        <!-- 3. Gym -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 rounded-md overflow-hidden border border-light-outline-variant"><img src="img/facility-gym.jpg" alt="Phòng Gym 24/7" class="w-full h-80 object-cover"></div>
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <span class="material-symbols-outlined text-light-secondary text-headline-md">fitness_center</span>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Trung tâm Thể hình 24/7</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Trang bị đồng bộ máy tập Technogym thế hệ mới, khu vực tập tạ tự do và phòng yoga nhìn ra thành phố.</p>
+            <p class="font-mono text-body-sm text-light-primary">Mở cửa: 24/7 (Sử dụng thẻ phòng) • Tầng 4</p>
+          </div>
+        </section>
+
+        <!-- 4. Conference & 5. Parking -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 flex flex-col gap-4 order-2 lg:order-1">
+            <div>
+              <span class="material-symbols-outlined text-light-secondary text-headline-md">meeting_room</span>
+              <h2 class="font-headline text-headline-md text-light-on-surface mt-1">Hội nghị &amp; Tiệc cưới Grand Ballroom</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-2 text-pretty">Tổng diện tích 1.200 m² với đại sảnh sức chứa 600 khách và 6 phòng họp chức năng trang bị màn hình LED 4K.</p>
+            </div>
+            <div class="pt-4 border-t border-light-outline-variant">
+              <span class="material-symbols-outlined text-light-secondary text-title-lg">local_parking</span>
+              <h3 class="font-title text-title-lg text-light-on-surface mt-1">Bãi đỗ xe &amp; Dịch vụ Valet</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">2 tầng hầm đỗ xe rộng rãi có trạm sạc xe điện và dịch vụ đỗ xe hộ miễn phí 24/7.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-7 rounded-md overflow-hidden border border-light-outline-variant order-1 lg:order-2"><img src="img/facility-ballroom.jpg" alt="Grand Ballroom" class="w-full h-80 object-cover"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="bg-light-primary text-light-on-primary border-t border-light-on-primary-container/30">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-10 flex flex-col md:flex-row items-center justify-between gap-4 font-body text-body-sm text-light-inverse-on-surface">
+        <span>© 2026 Công Chúa • +84 238 388 9999</span>
+        <div class="flex gap-6"><a href="policies.html">Chính sách</a><a href="faq.html">FAQ</a><a href="contact.html">Liên hệ</a></div>
+      </div>
+    </footer>
+  </div>
+
+
+  <script src="js/main.js"></script>
+</body></html>

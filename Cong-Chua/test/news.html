@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tin tức &amp; Blog — Công Chúa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Raleway:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg h-20 flex items-center justify-between">
+        <a href="index.html" class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-light-primary text-light-on-primary rounded-sm flex items-center justify-center border border-light-secondary"><span class="font-headline text-title-lg">C</span></div>
+          <div class="flex flex-col"><span class="font-headline text-title-md text-light-primary tracking-widest uppercase">Công Chúa</span><span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Grand Hotel</span></div>
+        </a>
+        <nav class="hidden xl:flex items-center gap-6">
+          <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Trang chủ</a>
+          <a href="rooms.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Phòng nghỉ</a>
+          <a href="dining.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Nhà hàng</a>
+          <a href="news.html" class="font-label text-label-lg text-light-primary border-b-2 border-light-secondary pb-1">Tin tức</a>
+          <a href="contact.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Liên hệ</a>
+        </nav>
+        <a href="booking.html" class="px-5 py-2.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase">Đặt phòng ngay</a>
+      </div>
+    </header>
+
+    <main class="flex-1 py-14">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Tạp chí &amp; Sự kiện</span>
+            <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface mt-2">Tin tức &amp; Câu chuyện</h1>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <input type="search" id="blog-search" oninput="filterBlog()" placeholder="Tìm kiếm bài viết..." class="px-3.5 py-2 bg-light-surface-container-lowest border border-light-outline-variant rounded-sm font-body text-body-md w-64">
+            <select id="blog-cat" onchange="filterBlog()" class="px-3.5 py-2 bg-light-surface-container-lowest border border-light-outline-variant rounded-sm font-body text-body-md">
+              <option value="all">Tất cả chuyên mục</option>
+              <option value="travel">Khám phá Nghệ An</option>
+              <option value="culinary">Ẩm thực</option>
+              <option value="events">Sự kiện</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+          <article data-cat="travel" class="blog-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col h-full">
+            <img src="img/blog-lam-river.jpg" alt="Khám phá vẻ đẹp sông Lam" class="w-full h-56 object-cover">
+            <div class="p-6 flex flex-col flex-1 justify-between gap-4">
+              <div>
+                <span class="font-mono text-body-sm text-light-secondary">18/11/2026 • Khám phá Nghệ An</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface mt-1">Hành trình 48 giờ tận hưởng vẻ đẹp sông Lam và xứ Nghệ</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant mt-2 text-pretty">Gợi ý lịch trình thư thái từ bình minh trên sông Lam đến buổi chiều trà thơm tại Lam River Sky Lounge.</p>
+              </div>
+              <a href="blog-details.html" class="font-label text-label-lg text-light-primary underline underline-offset-4">Đọc bài viết</a>
+            </div>
+          </article>
+
+          <article data-cat="culinary" class="blog-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col h-full">
+            <img src="img/dining-cantonese.jpg" alt="Thực đơn mùa đông L&#39;Orangerie" class="w-full h-56 object-cover">
+            <div class="p-6 flex flex-col flex-1 justify-between gap-4">
+              <div>
+                <span class="font-mono text-body-sm text-light-secondary">05/11/2026 • Ẩm thực</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface mt-1">Ra mắt thực đơn hải sản mùa đông tại L’Orangerie</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant mt-2 text-pretty">Bếp trưởng giới thiệu 8 món ăn kết hợp nguyên liệu biển Cửa Lò cùng sốt vang Pháp tinh tế.</p>
+              </div>
+              <a href="blog-details.html" class="font-label text-label-lg text-light-primary underline underline-offset-4">Đọc bài viết</a>
+            </div>
+          </article>
+
+          <article data-cat="events" class="blog-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col h-full">
+            <img src="img/facility-ballroom.jpg" alt="Xu hướng tiệc cưới tối giản" class="w-full h-56 object-cover">
+            <div class="p-6 flex flex-col flex-1 justify-between gap-4">
+              <div>
+                <span class="font-mono text-body-sm text-light-secondary">22/10/2026 • Sự kiện</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface mt-1">Nghệ thuật tổ chức tiệc cưới tối giản tại Grand Ballroom</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant mt-2 text-pretty">Cách bài trí ánh sáng tự nhiên, hoa tươi tông trắng kem và thực đơn riêng cho ngày trọng đại.</p>
+              </div>
+              <a href="blog-details.html" class="font-label text-label-lg text-light-primary underline underline-offset-4">Đọc bài viết</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Pagination -->
+        <nav aria-label="Phân trang" class="flex items-center justify-center gap-2 pt-4">
+          <span class="px-3.5 py-2 rounded-sm bg-light-primary text-light-on-primary font-mono text-mono-md">1</span>
+          <a href="news.html" class="px-3.5 py-2 rounded-sm border border-light-outline-variant font-mono text-mono-md hover:bg-light-surface-container-high">2</a>
+          <a href="news.html" class="px-3.5 py-2 rounded-sm border border-light-outline-variant font-mono text-mono-md hover:bg-light-surface-container-high">3</a>
+        </nav>
+      </div>
+    </main>
+
+    <footer class="bg-light-primary text-light-on-primary border-t border-light-on-primary-container/30">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-10 flex flex-col md:flex-row items-center justify-between gap-4 font-body text-body-sm text-light-inverse-on-surface">
+        <span>© 2026 Công Chúa • +84 238 388 9999</span>
+        <div class="flex gap-6"><a href="policies.html">Chính sách</a><a href="faq.html">FAQ</a><a href="contact.html">Liên hệ</a></div>
+      </div>
+    </footer>
+  </div>
+
+
+  <script src="js/main.js"></script>
+</body></html>

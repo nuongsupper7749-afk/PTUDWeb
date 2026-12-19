@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giới thiệu — Công Chúa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Raleway:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg h-20 flex items-center justify-between gap-gutter-md">
+        <a href="index.html" class="flex items-center gap-3 shrink-0">
+          <div class="w-10 h-10 bg-light-primary text-light-on-primary rounded-sm flex items-center justify-center border border-light-secondary"><span class="font-headline text-title-lg">C</span></div>
+          <div class="flex flex-col"><span class="font-headline text-title-md text-light-primary tracking-widest uppercase">Công Chúa</span><span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Grand Hotel</span></div>
+        </a>
+        <nav aria-label="Điều hướng chính" class="hidden xl:flex items-center gap-6">
+          <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Trang chủ</a>
+          <a href="about.html" class="font-label text-label-lg text-light-primary border-b-2 border-light-secondary pb-1">Giới thiệu</a>
+          <a href="rooms.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Phòng nghỉ</a>
+          <a href="dining.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Nhà hàng</a>
+          <a href="facilities.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Tiện ích</a>
+          <a href="offers.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Ưu đãi</a>
+          <a href="gallery.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Thư viện</a>
+          <a href="contact.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Liên hệ</a>
+        </nav>
+        <div class="flex items-center gap-3 shrink-0">
+          <a href="login.html" class="hidden md:inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface-variant hover:text-light-primary px-2 py-1.5"><span class="material-symbols-outlined text-title-md">person</span><span>Tài khoản</span></a>
+          <a href="booking.html" class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 bg-light-primary text-light-on-primary rounded-sm hover:bg-light-primary-container font-label text-label-lg uppercase tracking-wider">Đặt phòng ngay</a>
+          <button type="button" aria-label="Mở menu" onclick="document.getElementById(&#39;mobile-menu&#39;).classList.toggle(&#39;hidden&#39;)" class="xl:hidden w-10 h-10 rounded-sm border border-light-outline-variant flex items-center justify-center"><span class="material-symbols-outlined">menu</span></button>
+        </div>
+      </div>
+      <div id="mobile-menu" class="hidden xl:hidden bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-5 flex flex-col gap-3">
+        <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant">Trang chủ</a>
+        <a href="about.html" class="font-label text-label-lg text-light-primary">Giới thiệu</a>
+        <a href="rooms.html" class="font-label text-label-lg text-light-on-surface-variant">Phòng nghỉ</a>
+        <a href="dining.html" class="font-label text-label-lg text-light-on-surface-variant">Nhà hàng</a>
+        <a href="facilities.html" class="font-label text-label-lg text-light-on-surface-variant">Tiện ích</a>
+        <a href="offers.html" class="font-label text-label-lg text-light-on-surface-variant">Ưu đãi</a>
+        <a href="gallery.html" class="font-label text-label-lg text-light-on-surface-variant">Thư viện</a>
+        <a href="contact.html" class="font-label text-label-lg text-light-on-surface-variant">Liên hệ</a>
+        <a href="booking.html" class="mt-2 py-3 bg-light-primary text-light-on-primary text-center rounded-sm font-label text-label-lg uppercase">Đặt phòng ngay</a>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Page Hero -->
+      <section class="relative min-h-[360px] flex items-end bg-light-primary overflow-hidden">
+        <img src="img/grand-lobby.jpg" alt="Không gian đại sảnh Công Chúa" class="absolute inset-0 w-full h-full object-cover">
+        <div class="absolute inset-0 bg-light-scrim/55"></div>
+        <div class="relative z-10 max-w-7xl mx-auto w-full px-gutter-md lg:px-gutter-lg py-14">
+          <span class="font-label text-label-md text-light-secondary-container uppercase tracking-widest">Về chúng tôi</span>
+          <h1 class="font-display text-display-md-mobile md:text-display-md text-light-on-primary mt-2">Câu chuyện &amp; Di sản Hiếu khách</h1>
+        </div>
+      </section>
+
+      <!-- History & Architecture -->
+      <section class="py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-6 flex flex-col gap-5">
+            <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Lịch sử hình thành</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Biểu tượng lưu trú mới bên dòng sông Lam</h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">Khởi công năm 2022 và chính thức đón khách từ năm 2025, Công Chúa được kiến tạo với khát vọng mang chuẩn mực khách sạn 5 sao quốc tế đến với trung tâm Bắc Trung Bộ.</p>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Công trình cao 28 tầng lấy cảm hứng từ sắc đá trầm tích và đường nét kiến trúc đương đại, kết hợp vật liệu tự nhiên bản địa cùng công nghệ vận hành xanh bền vững.</p>
+          </div>
+          <div class="lg:col-span-6 rounded-md overflow-hidden border border-light-outline-variant">
+            <img src="img/hotel-exterior.jpg" alt="Kiến trúc ngoại thất Công Chúa" class="w-full h-[380px] object-cover">
+          </div>
+        </div>
+      </section>
+
+      <!-- Vision, Mission, Core Values -->
+      <section class="py-section bg-light-surface-container-low border-y border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-10">
+          <div class="max-w-2xl">
+            <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Triết lý vận hành</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface mt-2">Tầm nhìn, Sứ mệnh &amp; Giá trị cốt lõi</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-7 flex flex-col gap-3">
+              <span class="material-symbols-outlined text-light-secondary text-headline-md">visibility</span>
+              <h3 class="font-headline text-headline-sm text-light-on-surface">Tầm nhìn</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Trở thành điểm đến nghỉ dưỡng và hội nghị hàng đầu khu vực Bắc Trung Bộ, được ghi nhớ bởi sự tinh tế và chuẩn mực.</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-7 flex flex-col gap-3">
+              <span class="material-symbols-outlined text-light-secondary text-headline-md">workspace_premium</span>
+              <h3 class="font-headline text-headline-sm text-light-on-surface">Sứ mệnh</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Kiến tạo từng khoảnh khắc lưu trú đáng nhớ thông qua dịch vụ cá nhân hóa tận tâm và không gian kiến trúc hài hòa.</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-7 flex flex-col gap-3">
+              <span class="material-symbols-outlined text-light-secondary text-headline-md">handshake</span>
+              <h3 class="font-headline text-headline-sm text-light-on-surface">Giá trị cốt lõi</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Chính trực trong cam kết, trân trọng bản sắc địa phương, và không ngừng hoàn thiện chất lượng phục vụ 24/7.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Team & Service Quality -->
+      <section class="py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-6 rounded-md overflow-hidden border border-light-outline-variant">
+            <img src="img/dining-lorangerie.jpg" alt="Đội ngũ phục vụ chuyên nghiệp tại Công Chúa" class="w-full h-[360px] object-cover">
+          </div>
+          <div class="lg:col-span-6 flex flex-col gap-5">
+            <span class="font-label text-label-md text-light-secondary uppercase tracking-widest">Đội ngũ &amp; Chất lượng dịch vụ</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Con người tạo nên đẳng cấp 5 sao</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Hơn 320 nhân sự được đào tạo bài bản theo tiêu chuẩn tập đoàn quốc tế, thông thạo đa ngôn ngữ và am hiểu văn hóa bản địa để luôn sẵn sàng hỗ trợ quý khách.</p>
+            <div class="grid grid-cols-2 gap-6 pt-4 border-t border-light-outline-variant">
+              <div><span class="font-headline text-headline-md text-light-primary tabular-nums">98,4%</span><p class="font-body text-body-sm text-light-on-surface-variant mt-1">Tỷ lệ khách hài lòng</p></div>
+              <div><span class="font-headline text-headline-md text-light-primary tabular-nums">24/7</span><p class="font-body text-body-sm text-light-on-surface-variant mt-1">Lễ tân &amp; Quản gia riêng</p></div>
+            </div>
+            <div class="pt-2">
+              <a href="rooms.html" class="inline-flex px-6 py-3 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider hover:bg-light-primary-container">Khám phá phòng nghỉ</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-light-primary text-light-on-primary border-t border-light-on-primary-container/30">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <span class="font-headline text-title-md text-light-on-primary tracking-widest uppercase">Công Chúa</span>
+          <p class="font-body text-body-sm text-light-inverse-on-surface">Số 18 Đại lộ Lê Nin, Thành phố Vinh, Nghệ An</p>
+          <p class="font-mono text-mono-md text-light-secondary-container tabular-nums">+84 238 388 9999</p>
+          <p class="font-body text-body-sm text-light-inverse-on-surface">reservations@congchua.vn</p>
+        </div>
+        <div class="lg:col-span-3 flex flex-col gap-2 font-body text-body-sm text-light-inverse-on-surface">
+          <h3 class="font-label text-label-lg text-light-secondary-container uppercase mb-1">Khám phá</h3>
+          <a href="about.html">Giới thiệu</a><a href="rooms.html">Phòng nghỉ</a><a href="dining.html">Nhà hàng</a><a href="facilities.html">Tiện ích</a><a href="offers.html">Ưu đãi</a>
+        </div>
+        <div class="lg:col-span-3 flex flex-col gap-2 font-body text-body-sm text-light-inverse-on-surface">
+          <h3 class="font-label text-label-lg text-light-secondary-container uppercase mb-1">Hỗ trợ</h3>
+          <a href="news.html">Tin tức &amp; Blog</a><a href="reviews.html">Đánh giá</a><a href="faq.html">FAQ</a><a href="contact.html">Liên hệ</a><a href="policies.html">Chính sách</a>
+        </div>
+        <div class="lg:col-span-2 flex flex-col gap-2 font-body text-body-sm text-light-inverse-on-surface">
+          <h3 class="font-label text-label-lg text-light-secondary-container uppercase mb-1">Tài khoản</h3>
+          <a href="login.html">Đăng nhập</a><a href="register.html">Đăng ký</a><a href="my-account.html">Hồ sơ của tôi</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+  <script src="js/main.js"></script>
+</body></html>
