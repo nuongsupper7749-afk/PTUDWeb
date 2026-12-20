@@ -397,7 +397,7 @@ namespace CongChua.Controllers
 
                 if (tx.PaymentId.HasValue)
                 {
-                    var p = await _db.Payments.FindAsync(new object[] { tx.PaymentId.Value }, ct);
+                    var p = await _db.Payments.FindAsync(new object[] { tx.PaymentId.Value }, CancellationToken.None);
                     if (p != null)
                     {
                         p.Status = PaymentStatuses.Failed;
@@ -405,7 +405,7 @@ namespace CongChua.Controllers
                         p.Notes = $"{p.Notes} | Lỗi khởi tạo Ví MoMo: {gatewayResp.Message}";
                     }
                 }
-                await _db.SaveChangesAsync(ct);
+                await _db.SaveChangesAsync(CancellationToken.None);
 
                 TempData["Error"] = gatewayResp.Message;
                 return RedirectToAction(nameof(Checkout), new
