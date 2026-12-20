@@ -656,6 +656,49 @@ CREATE INDEX [IX_NguoiDungVaiTro_MaVaiTro] ON [dbo].[NguoiDungVaiTro] ([MaVaiTro
 CREATE UNIQUE INDEX [IX_NguoiDung_Email] ON [dbo].[NguoiDung] ([Email]);
 CREATE UNIQUE INDEX [IX_NguoiDung_TenDangNhap] ON [dbo].[NguoiDung] ([TenDangNhap]);
 
+-- =========================================================================
+-- BỔ SUNG HỆ THỐNG BOT TIN NHẮN AI & CHUYỂN TIẾP NGƯỜI QUẢN LÝ
+-- =========================================================================
+IF OBJECT_ID(N'[dbo].[PhienTroChuyen]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[PhienTroChuyen] (
+        [MaPhien] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        [MaPhienCode] NVARCHAR(64) NOT NULL,
+        [MaNguoiDung] INT NULL,
+        [TenKhach] NVARCHAR(120) NOT NULL,
+        [EmailKhach] NVARCHAR(150) NULL,
+        [SoDienThoai] NVARCHAR(30) NULL,
+        [TrangThai] NVARCHAR(30) NOT NULL DEFAULT N'BotHandling',
+        [LyDoChuyenQuanLy] NVARCHAR(255) NULL,
+        [MaQuanLyPhuTrach] INT NULL,
+        [TinNhanCuoi] NVARCHAR(300) NULL,
+        [ChuaDocQuanLy] INT NOT NULL DEFAULT 0,
+        [NgayTao] DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        [NgayCapNhat] DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        [NgayChuyenQuanLy] DATETIME2 NULL,
+        [NgayDong] DATETIME2 NULL,
+        CONSTRAINT [FK_PhienTroChuyen_NguoiDung] FOREIGN KEY ([MaNguoiDung]) REFERENCES [dbo].[NguoiDung] ([MaNguoiDung]),
+        CONSTRAINT [FK_PhienTroChuyen_QuanLy] FOREIGN KEY ([MaQuanLyPhuTrach]) REFERENCES [dbo].[NguoiDung] ([MaNguoiDung])
+    );
+    CREATE UNIQUE INDEX [IX_PhienTroChuyen_MaPhienCode] ON [dbo].[PhienTroChuyen] ([MaPhienCode]);
+    CREATE INDEX [IX_PhienTroChuyen_TrangThai] ON [dbo].[PhienTroChuyen] ([TrangThai]);
+END;
+
+IF OBJECT_ID(N'[dbo].[TinNhanTroChuyen]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[TinNhanTroChuyen] (
+        [MaTinNhan] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        [MaPhien] INT NOT NULL,
+        [VaiTroNguoiGui] NVARCHAR(20) NOT NULL,
+        [TenNguoiGui] NVARCHAR(120) NOT NULL,
+        [NoiDung] NVARCHAR(MAX) NOT NULL,
+        [LaYeuCauGapQuanLy] BIT NOT NULL DEFAULT 0,
+        [NgayGui] DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        CONSTRAINT [FK_TinNhanTroChuyen_PhienTroChuyen] FOREIGN KEY ([MaPhien]) REFERENCES [dbo].[PhienTroChuyen] ([MaPhien]) ON DELETE CASCADE
+    );
+    CREATE INDEX [IX_TinNhanTroChuyen_MaPhien] ON [dbo].[TinNhanTroChuyen] ([MaPhien]);
+END;
+
 COMMIT TRANSACTION;
 END TRY
 BEGIN CATCH

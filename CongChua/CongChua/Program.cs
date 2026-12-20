@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using CongChua.Models;
+using CongChua.Services.Chat;
 using CongChua.Services.Payment;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +18,10 @@ builder.Services.AddDbContext<CongChuaHotelContext>(options =>
 builder.Services.Configure<MoMoOptions>(builder.Configuration.GetSection(MoMoOptions.SectionName));
 builder.Services.AddHttpClient<IPaymentGatewayService, MoMoPaymentGatewayService>();
 builder.Services.AddScoped<PaymentTransactionProcessor>();
+
+// Cấu hình Bot Tin nhắn AI & chuyển tiếp Người quản lý
+builder.Services.Configure<ChatBotOptions>(builder.Configuration.GetSection(ChatBotOptions.SectionName));
+builder.Services.AddHttpClient<IChatBotService, HotelAiChatBotService>();
 
 // Cookie Authentication cho cả Khách hàng & Khu vực Admin
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

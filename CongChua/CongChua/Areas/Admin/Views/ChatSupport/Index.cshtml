@@ -1,0 +1,259 @@
+@{
+    ViewData["Title"] = "Tin nhắn khách hàng & Bot AI";
+    var selectedId = ViewBag.SelectedSessionId as int?;
+    var currentFilter = ViewBag.Filter as string ?? "manager";
+}
+
+@section Styles {
+    <style>
+        .chat-shell { display: grid; grid-template-columns: 350px 1fr; gap: 18px; min-height: 620px; }
+        @@media (max-width: 960px) { .chat-shell { grid-template-columns: 1fr; } }
+        .chat-list-card { background: #fff; border: 1px solid #e6dfd3; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; max-height: 680px; }
+        .chat-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; background: #f4ede3; border-bottom: 1px solid #e6dfd3; }
+        .chat-tab { border: 1px solid #d5c7b2; background: #fff; color: #14283d; border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .chat-tab.active { background: #001326; color: #fff; border-color: #001326; }
+        .chat-items { flex: 1; overflow-y: auto; }
+        .chat-item { padding: 13px 15px; border-bottom: 1px solid #f2ece2; cursor: pointer; transition: background .15s; }
+        .chat-item:hover { background: #fdfaf5; }
+        .chat-item.active { background: #f4ede3; border-left: 4px solid #8c6d46; }
+        .chat-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .chat-item-name { font-weight: 700; color: #001326; font-size: 13.5px; }
+        .chat-item-time { font-size: 11px; color: #64748b; }
+        .chat-item-preview { font-size: 12.5px; color: #475569; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-thread-card { background: #fff; border: 1px solid #e6dfd3; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; max-height: 680px; }
+        .chat-thread-head { padding: 14px 18px; background: #001326; color: #fff; border-bottom: 2px solid #8c6d46; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+        .chat-thread-body { flex: 1; overflow-y: auto; padding: 18px; background: #faf6f0; display: flex; flex-direction: column; gap: 11px; }
+        .adm-msg { max-width: 78%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; }
+        .adm-msg-customer { align-self: flex-start; background: #fff; color: #0f172a; border: 1px solid #e2d9c8; border-bottom-left-radius: 4px; }
+        .adm-msg-bot { align-self: flex-end; background: #e8eff6; color: #001326; border: 1px solid #cbd5e1; border-bottom-right-radius: 4px; }
+        .adm-msg-manager { align-self: flex-end; background: #001326; color: #faf6f0; border: 1px solid #8c6d46; border-bottom-right-radius: 4px; }
+        .adm-msg-system { align-self: center; max-width: 90%; background: #efe7da; color: #5c4426; font-size: 12px; padding: 7px 14px; border-radius: 10px; border: 1px dashed #8c6d46; text-align: center; }
+        .adm-msg-meta { font-size: 11px; opacity: .75; margin-bottom: 4px; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; }
+        .chat-reply-bar { padding: 12px 16px; background: #fff; border-top: 1px solid #e6dfd3; display: flex; gap: 10px; align-items: center; }
+        .chat-reply-bar input { flex: 1; padding: 10px 14px; border: 1px solid #d5c7b2; border-radius: 10px; font-size: 13.5px; }
+        .chat-reply-bar input:focus { outline: none; border-color: #8c6d46; box-shadow: 0 0 0 3px rgba(140,109,70,.14); }
+        .unread-pill { background: #dc2626; color: #fff; border-radius: 99px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
+    </style>
+}
+
+<div class="hms-grid-4">
+    <div class="hms-kpi">
+        <div class="hms-kpi-icon" style="background:#fef3c7;color:#92400e"><i class="fa-solid fa-bell"></i></div>
+        <div>
+            <div class="hms-kpi-label">Chờ Quản lý tiếp nhận</div>
+            <div class="hms-kpi-val" id="kpiWaiting">@ViewBag.WaitingCount</div>
+        </div>
+    </div>
+    <div class="hms-kpi">
+        <div class="hms-kpi-icon" style="background:#e8eff6;color:#001326"><i class="fa-solid fa-headset"></i></div>
+        <div>
+            <div class="hms-kpi-label">Quản lý đang trao đổi</div>
+            <div class="hms-kpi-val" id="kpiHandling">@ViewBag.HandlingCount</div>
+        </div>
+    </div>
+    <div class="hms-kpi">
+        <div class="hms-kpi-icon" style="background:#dcfce7;color:#166534"><i class="fa-solid fa-robot"></i></div>
+        <div>
+            <div class="hms-kpi-label">Bot AI đang tự trả lời</div>
+            <div class="hms-kpi-val" id="kpiBot">@ViewBag.BotCount</div>
+        </div>
+    </div>
+    <div class="hms-kpi">
+        <div class="hms-kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <div>
+            <div class="hms-kpi-label">Phiên đã hoàn tất</div>
+            <div class="hms-kpi-val" id="kpiClosed">@ViewBag.ClosedCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="chat-shell">
+    <!-- Danh sách phiên trò chuyện -->
+    <div class="chat-list-card">
+        <div class="chat-tabs" id="filterTabs">
+            <button type="button" class="chat-tab @(currentFilter == "manager" ? "active" : "")" data-filter="manager">Cần Quản lý</button>
+            <button type="button" class="chat-tab @(currentFilter == "waiting" ? "active" : "")" data-filter="waiting">Chờ tiếp nhận</button>
+            <button type="button" class="chat-tab @(currentFilter == "bot" ? "active" : "")" data-filter="bot">Bot AI</button>
+            <button type="button" class="chat-tab @(currentFilter == "all" ? "active" : "")" data-filter="all">Tất cả</button>
+        </div>
+        <div class="chat-items" id="sessionList">
+            <div style="padding:24px;text-align:center;color:#64748b;font-size:13px">Đang tải danh sách tin nhắn...</div>
+        </div>
+    </div>
+
+    <!-- Khung trò chuyện chi tiết -->
+    <div class="chat-thread-card">
+        <div class="chat-thread-head" id="threadHeader">
+            <div>
+                <div style="font-family:'Playfair Display',serif;font-size:17px;font-weight:700" id="thCustomerName">Chọn một cuộc trò chuyện</div>
+                <div style="font-size:12px;color:#e8c493;margin-top:2px" id="thMeta">Các tin nhắn khách cần trao đổi trực tiếp sẽ xuất hiện tại đây.</div>
+            </div>
+            <div class="hms-actions" id="threadActions" style="display:none">
+                <button type="button" class="btn-xs btn-soft" id="btnReturnBot"><i class="fa-solid fa-robot"></i> Trả về Bot AI</button>
+                <button type="button" class="btn-xs btn-danger-soft" id="btnCloseSession"><i class="fa-solid fa-lock"></i> Đóng phiên</button>
+            </div>
+        </div>
+
+        <div class="chat-thread-body" id="threadMessages">
+            <div style="margin:auto;text-align:center;color:#64748b;max-width:360px">
+                <i class="fa-solid fa-comments" style="font-size:38px;color:#8c6d46;margin-bottom:10px"></i>
+                <div style="font-weight:600;color:#001326;margin-bottom:4px">Hộp thư Quản lý Khách sạn Công Chúa 5★</div>
+                <div style="font-size:13px">Khi khách hàng nhắn các câu hỏi cần trao đổi trực tiếp hoặc bấm "Gặp Quản lý", hệ thống tự động chuyển cuộc hội thoại về đây để bạn phản hồi tức thời.</div>
+            </div>
+        </div>
+
+        <form class="chat-reply-bar" id="replyForm" style="display:none">
+            <input type="text" id="replyInput" placeholder="Nhập phản hồi trực tiếp từ Quản lý tới khách hàng..." maxlength="2000" />
+            <button type="submit" class="btn-xs btn-gold" style="padding:10px 18px;font-size:13px">
+                <i class="fa-solid fa-paper-plane"></i> Gửi phản hồi
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    let activeFilter = '@currentFilter';
+    let selectedId = @(selectedId.HasValue ? selectedId.Value.ToString() : "null");
+    const listEl = document.getElementById('sessionList');
+    const msgEl = document.getElementById('threadMessages');
+    const nameEl = document.getElementById('thCustomerName');
+    const metaEl = document.getElementById('thMeta');
+    const actionsEl = document.getElementById('threadActions');
+    const replyForm = document.getElementById('replyForm');
+    const replyInput = document.getElementById('replyInput');
+
+    function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function fmt(s) {
+        return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>');
+    }
+    function statusBadge(st) {
+        if (st === 'WaitingManager') return '<span class="hms-badge badge-warning">Chờ Quản lý</span>';
+        if (st === 'ManagerHandling') return '<span class="hms-badge badge-primary">Quản lý đang chat</span>';
+        if (st === 'Closed') return '<span class="hms-badge badge-secondary">Đã đóng</span>';
+        return '<span class="hms-badge badge-success">Bot AI</span>';
+    }
+
+    async function loadList() {
+        try {
+            const res = await fetch('/Admin/ChatSupport/ListJson?filter=' + encodeURIComponent(activeFilter));
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.counts) {
+                document.getElementById('kpiWaiting').textContent = data.counts.waiting;
+                document.getElementById('kpiHandling').textContent = data.counts.handling;
+                document.getElementById('kpiBot').textContent = data.counts.bot;
+                document.getElementById('kpiClosed').textContent = data.counts.closed;
+            }
+            const items = data.sessions || [];
+            if (items.length === 0) {
+                listEl.innerHTML = '<div style="padding:28px;text-align:center;color:#64748b;font-size:13px">Chưa có cuộc trò chuyện nào trong mục này.</div>';
+                return;
+            }
+            listEl.innerHTML = items.map(s => `
+                <div class="chat-item ${s.sessionId === selectedId ? 'active' : ''}" data-id="${s.sessionId}">
+                    <div class="chat-item-top">
+                        <span class="chat-item-name">${esc(s.customerName)}</span>
+                        <span class="chat-item-time">${esc(s.updatedAt)}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px">
+                        ${statusBadge(s.status)}
+                        ${s.unreadForManager > 0 ? `<span class="unread-pill">${s.unreadForManager} mới</span>` : ''}
+                    </div>
+                    ${s.escalationReason ? `<div style="font-size:11.5px;color:#92400e;margin-top:4px"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(s.escalationReason)}</div>` : ''}
+                    <div class="chat-item-preview">${esc(s.lastMessagePreview || '')}</div>
+                </div>
+            `).join('');
+
+            listEl.querySelectorAll('.chat-item').forEach(el => {
+                el.addEventListener('click', () => {
+                    selectedId = parseInt(el.getAttribute('data-id'), 10);
+                    loadList();
+                    loadThread(selectedId);
+                });
+            });
+        } catch (e) { console.error(e); }
+    }
+
+    async function loadThread(id) {
+        if (!id) return;
+        try {
+            const res = await fetch('/Admin/ChatSupport/ThreadJson?id=' + id);
+            if (!res.ok) return;
+            const s = await res.json();
+            nameEl.textContent = s.customerName + (s.customerPhone ? ' — ' + s.customerPhone : '');
+            metaEl.textContent = (s.escalationReason ? 'Lý do chuyển: ' + s.escalationReason + ' • ' : '') +
+                (s.customerEmail ? s.customerEmail + ' • ' : '') + 'Tạo lúc ' + s.createdAt;
+            actionsEl.style.display = 'flex';
+            replyForm.style.display = 'flex';
+
+            const wasAtBottom = (msgEl.scrollHeight - msgEl.scrollTop - msgEl.clientHeight) < 60;
+            msgEl.innerHTML = (s.messages || []).map(m => {
+                const role = (m.senderRole || 'Bot').toLowerCase();
+                if (role === 'system') {
+                    return `<div class="adm-msg adm-msg-system">${fmt(m.content)}</div>`;
+                }
+                const prefix = role === 'manager' ? '★ ' : role === 'bot' ? '🤖 ' : '👤 ';
+                return `
+                    <div class="adm-msg adm-msg-${role}">
+                        <div class="adm-msg-meta"><span>${prefix}${esc(m.senderName)}</span><span>${esc(m.createdAt)}</span></div>
+                        <div>${fmt(m.content)}</div>
+                    </div>`;
+            }).join('');
+            if (wasAtBottom || msgEl.scrollTop === 0) {
+                msgEl.scrollTop = msgEl.scrollHeight;
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    document.querySelectorAll('#filterTabs .chat-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#filterTabs .chat-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilter = btn.getAttribute('data-filter');
+            loadList();
+        });
+    });
+
+    replyForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        const text = replyInput.value.trim();
+        if (!text || !selectedId) return;
+        replyInput.value = '';
+        const res = await fetch('/Admin/ChatSupport/Reply', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: selectedId, message: text })
+        });
+        if (res.ok) {
+            await loadThread(selectedId);
+            await loadList();
+        }
+    });
+
+    document.getElementById('btnReturnBot').addEventListener('click', async () => {
+        if (!selectedId) return;
+        await fetch('/Admin/ChatSupport/ReturnToBot?id=' + selectedId, { method: 'POST' });
+        await loadThread(selectedId);
+        await loadList();
+    });
+
+    document.getElementById('btnCloseSession').addEventListener('click', async () => {
+        if (!selectedId) return;
+        await fetch('/Admin/ChatSupport/Close?id=' + selectedId, { method: 'POST' });
+        await loadThread(selectedId);
+        await loadList();
+    });
+
+    loadList();
+    if (selectedId) loadThread(selectedId);
+    setInterval(() => {
+        loadList();
+        if (selectedId) loadThread(selectedId);
+    }, 3000);
+})();
+</script>
+}

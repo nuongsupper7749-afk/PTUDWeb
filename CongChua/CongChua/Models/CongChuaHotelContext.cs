@@ -38,6 +38,8 @@ namespace CongChua.Models
         public DbSet<HotelSetting> HotelSettings => Set<HotelSetting>();
         public DbSet<NewsPost> NewsPosts => Set<NewsPost>();
         public DbSet<Offer> Offers => Set<Offer>();
+        public DbSet<ChatSession> ChatSessions => Set<ChatSession>();
+        public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -535,6 +537,51 @@ namespace CongChua.Models
                     .OnDelete(DeleteBehavior.NoAction);
                 e.HasOne(pt => pt.Payment).WithMany().HasForeignKey(pt => pt.PaymentId)
                     .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            modelBuilder.Entity<ChatSession>(e =>
+            {
+                e.ToTable("PhienTroChuyen");
+                e.HasKey(x => x.SessionId);
+                e.Property(x => x.SessionId).HasColumnName("MaPhien");
+                e.Property(x => x.SessionToken).HasColumnName("MaPhienCode");
+                e.Property(x => x.UserId).HasColumnName("MaNguoiDung");
+                e.Property(x => x.CustomerName).HasColumnName("TenKhach");
+                e.Property(x => x.CustomerEmail).HasColumnName("EmailKhach");
+                e.Property(x => x.CustomerPhone).HasColumnName("SoDienThoai");
+                e.Property(x => x.Status).HasColumnName("TrangThai");
+                e.Property(x => x.EscalationReason).HasColumnName("LyDoChuyenQuanLy");
+                e.Property(x => x.AssignedManagerId).HasColumnName("MaQuanLyPhuTrach");
+                e.Property(x => x.LastMessagePreview).HasColumnName("TinNhanCuoi");
+                e.Property(x => x.UnreadForManager).HasColumnName("ChuaDocQuanLy");
+                e.Property(x => x.CreatedAt).HasColumnName("NgayTao");
+                e.Property(x => x.UpdatedAt).HasColumnName("NgayCapNhat");
+                e.Property(x => x.EscalatedAt).HasColumnName("NgayChuyenQuanLy");
+                e.Property(x => x.ClosedAt).HasColumnName("NgayDong");
+
+                e.HasIndex(x => x.SessionToken).IsUnique();
+                e.HasIndex(x => x.Status);
+                e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId)
+                    .OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(x => x.AssignedManager).WithMany().HasForeignKey(x => x.AssignedManagerId)
+                    .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            modelBuilder.Entity<ChatMessage>(e =>
+            {
+                e.ToTable("TinNhanTroChuyen");
+                e.HasKey(x => x.MessageId);
+                e.Property(x => x.MessageId).HasColumnName("MaTinNhan");
+                e.Property(x => x.SessionId).HasColumnName("MaPhien");
+                e.Property(x => x.SenderRole).HasColumnName("VaiTroNguoiGui");
+                e.Property(x => x.SenderName).HasColumnName("TenNguoiGui");
+                e.Property(x => x.Content).HasColumnName("NoiDung");
+                e.Property(x => x.IsEscalationTrigger).HasColumnName("LaYeuCauGapQuanLy");
+                e.Property(x => x.CreatedAt).HasColumnName("NgayGui");
+
+                e.HasIndex(x => x.SessionId);
+                e.HasOne(x => x.Session).WithMany(s => s.Messages).HasForeignKey(x => x.SessionId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             // Cấu hình chuẩn decimal(18, 2) cho SQL Server trên toàn bộ cột tiền tệ
