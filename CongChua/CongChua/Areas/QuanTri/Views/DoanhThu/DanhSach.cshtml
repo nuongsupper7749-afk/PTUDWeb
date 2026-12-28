@@ -2,25 +2,143 @@
     ViewData["Title"] = "Báo cáo Doanh thu";
     var byRoomType = ViewBag.ByRoomType as List<(string, int, decimal)> ?? new();
     var bySource = ViewBag.BySource as List<(string, int, decimal)> ?? new();
+    var kyHienTai = (string?)ViewBag.KyHienTai ?? "tatca";
+    var nhanKy = (string?)ViewBag.NhanKy ?? "Tất cả";
+    var khoangThoiGian = (string?)ViewBag.KhoangThoiGian ?? "Toàn bộ thời gian";
+
+    var danhSachKy = new (string Ma, string Nhan)[]
+    {
+        ("homnay", "Hôm nay"),
+        ("homqua", "Hôm qua"),
+        ("tuannay", "Tuần T2–CN"),
+        ("7ngay", "7 ngày"),
+        ("thangnay", "Tháng này"),
+        ("30ngay", "30 ngày"),
+        ("namnay", "Năm nay"),
+        ("tatca", "Tất cả")
+    };
 }
+
+@section Styles {
+<style>
+    .rev-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 14px;
+        padding: 12px 18px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 14px rgba(0, 19, 38, .10);
+    }
+    .rev-filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .rev-filter-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: #94a3b8;
+        margin-right: 4px;
+    }
+    .rev-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        color: #e2e8f0;
+        background: #1e2430;
+        border: 1px solid #334155;
+        transition: all .15s ease;
+        white-space: nowrap;
+    }
+    .rev-pill:hover {
+        background: #273244;
+        border-color: #64748b;
+        color: #ffffff;
+    }
+    .rev-pill.active {
+        background: #dc2626;
+        border-color: #ef4444;
+        color: #ffffff;
+        box-shadow: 0 0 14px rgba(220, 38, 38, .45);
+    }
+    .rev-range-note {
+        font-size: 12px;
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, .06);
+        padding: 5px 11px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, .1);
+    }
+</style>
+}
+
+<div class="rev-filter-bar">
+    <div class="rev-filter-group">
+        <span class="rev-filter-label">Thời gian:</span>
+        @foreach (var item in danhSachKy)
+        {
+            <a asp-area="QuanTri" asp-controller="DoanhThu" asp-action="DanhSach" asp-route-ky="@item.Ma"
+               class="rev-pill @(kyHienTai == item.Ma ? "active" : "")">@item.Nhan</a>
+        }
+    </div>
+    <div class="rev-range-note">
+        <i class="fa-regular fa-calendar"></i> @nhanKy: <strong>@khoangThoiGian</strong>
+    </div>
+</div>
+
 <div class="hms-grid-4">
     <div class="hms-kpi"><div class="hms-kpi-icon"><i class="fa-solid fa-money-bill-trend-up"></i></div><div><div class="hms-kpi-label">Tổng doanh thu đặt phòng</div><div class="hms-kpi-val">@HamTienIch.DinhDangTienVnd((decimal)ViewBag.TotalRevenue)</div></div></div>
-    <div class="hms-kpi"><div class="hms-kpi-icon"><i class="fa-solid fa-calendar-check"></i></div><div><div class="hms-kpi-label">Đơn hợp lệ</div><div class="hms-kpi-val">@ViewBag.BookingCount đơn</div></div></div>
+    <div class="hms-kpi"><div class="hms-kpi-icon"><i class="fa-solid fa-calendar-check"></i></div><div><div class="hms-kpi-label">Đơn hợp lệ (@nhanKy)</div><div class="hms-kpi-val">@ViewBag.BookingCount đơn</div></div></div>
     <div class="hms-kpi"><div class="hms-kpi-icon"><i class="fa-solid fa-chart-pie"></i></div><div><div class="hms-kpi-label">Giá trị đơn trung bình</div><div class="hms-kpi-val">@HamTienIch.DinhDangTienVnd((decimal)ViewBag.AvgBookingValue)</div></div></div>
 </div>
+
 <div class="hms-grid-2">
     <div class="hms-card">
         <div class="hms-card-head"><h3>Doanh thu theo Hạng phòng</h3></div>
         <table class="hms-table">
             <thead><tr><th>Hạng phòng</th><th>Lượt phòng</th><th>Doanh thu</th></tr></thead>
-            <tbody>@foreach (var x in byRoomType){<tr><td><strong>@x.Item1</strong></td><td>@x.Item2</td><td><strong>@HamTienIch.DinhDangTienVnd(x.Item3)</strong></td></tr>}</tbody>
+            <tbody>
+                @if (!byRoomType.Any())
+                {
+                    <tr><td colspan="3" style="text-align:center;color:#64748b;padding:20px">Chưa có đơn đặt phòng nào trong khoảng thời gian này.</td></tr>
+                }
+                else
+                {
+                    @foreach (var x in byRoomType)
+                    {
+                        <tr><td><strong>@x.Item1</strong></td><td>@x.Item2</td><td><strong>@HamTienIch.DinhDangTienVnd(x.Item3)</strong></td></tr>
+                    }
+                }
+            </tbody>
         </table>
     </div>
     <div class="hms-card">
         <div class="hms-card-head"><h3>Doanh thu theo Kênh bán</h3></div>
         <table class="hms-table">
             <thead><tr><th>Kênh đặt phòng</th><th>Số đơn</th><th>Doanh thu</th></tr></thead>
-            <tbody>@foreach (var x in bySource){<tr><td><strong>@x.Item1</strong></td><td>@x.Item2</td><td><strong>@HamTienIch.DinhDangTienVnd(x.Item3)</strong></td></tr>}</tbody>
+            <tbody>
+                @if (!bySource.Any())
+                {
+                    <tr><td colspan="3" style="text-align:center;color:#64748b;padding:20px">Chưa có đơn đặt phòng nào trong khoảng thời gian này.</td></tr>
+                }
+                else
+                {
+                    @foreach (var x in bySource)
+                    {
+                        <tr><td><strong>@x.Item1</strong></td><td>@x.Item2</td><td><strong>@HamTienIch.DinhDangTienVnd(x.Item3)</strong></td></tr>
+                    }
+                }
+            </tbody>
         </table>
     </div>
 </div>

@@ -434,9 +434,44 @@
         }
     }
 
-    function renderRevenue(session) {
+    function renderRevenue(session, activePeriod = 'tatca') {
         const db = A.getDb();
-        const bookings = db.bookings.filter(b => b.Status !== 'Cancelled');
+        const periods = [
+            { id: 'homnay', label: 'Hôm nay' },
+            { id: 'homqua', label: 'Hôm qua' },
+            { id: 'tuannay', label: 'Tuần T2–CN' },
+            { id: '7ngay', label: '7 ngày' },
+            { id: 'thangnay', label: 'Tháng này' },
+            { id: '30ngay', label: '30 ngày' },
+            { id: 'namnay', label: 'Năm nay' },
+            { id: 'tatca', label: 'Tất cả' }
+        ];
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+        let fromDate = null, toDate = null;
+        if (activePeriod === 'homnay') { fromDate = today; toDate = addDays(today, 1); }
+        else if (activePeriod === 'homqua') { fromDate = addDays(today, -1); toDate = today; }
+        else if (activePeriod === 'tuannay') {
+            const diff = (today.getDay() + 6) % 7;
+            fromDate = addDays(today, -diff);
+            toDate = addDays(fromDate, 7);
+        } else if (activePeriod === '7ngay') { fromDate = addDays(today, -6); toDate = addDays(today, 1); }
+        else if (activePeriod === 'thangnay') {
+            fromDate = new Date(today.getFullYear(), today.getMonth(), 1);
+            toDate = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+        } else if (activePeriod === '30ngay') { fromDate = addDays(today, -29); toDate = addDays(today, 1); }
+        else if (activePeriod === 'namnay') {
+            fromDate = new Date(today.getFullYear(), 0, 1);
+            toDate = new Date(today.getFullYear() + 1, 0, 1);
+        }
+
+        const bookings = db.bookings.filter(b => {
+            if (b.Status === 'Cancelled') return false;
+            if (!fromDate || !toDate) return true;
+            const dt = new Date(b.CreatedAt || b.CheckInDate);
+            return dt >= fromDate && dt < toDate;
+        });
         const totalRevenue = bookings.reduce((s, b) => s + Number(b.TotalAmount || 0), 0);
         const avgVal = bookings.length ? totalRevenue / bookings.length : 0;
 
@@ -463,7 +498,19 @@
         });
         const bySource = Array.from(bySrcMap.values());
 
+        const pillsHtml = periods.map(p => {
+            const isAct = p.id === activePeriod;
+            const style = isAct
+                ? 'background:#dc2626;border:1px solid #ef4444;color:#fff;box-shadow:0 0 12px rgba(220,38,38,.45)'
+                : 'background:#1e2430;border:1px solid #334155;color:#e2e8f0';
+            return `<button type="button" data-rev-period="${p.id}" style="padding:7px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;${style}">${p.label}</button>`;
+        }).join('');
+
         const bodyHtml = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:12px 18px;margin-bottom:20px">
+            <span style="font-size:13px;font-weight:500;color:#94a3b8;margin-right:4px">Thời gian:</span>
+            ${pillsHtml}
+        </div>
         <div class="hms-grid-4">
             <div class="hms-kpi"><div class="hms-kpi-icon"><i class="fa-solid fa-money-bill-trend-up"></i></div><div><div class="hms-kpi-label">Tổng doanh thu đặt phòng</div><div class="hms-kpi-val">${A.formatVnd(totalRevenue)}</div></div></div>
             <div class="hms-kpi"><div class="hms-kpi-icon"><i class="fa-solid fa-calendar-check"></i></div><div><div class="hms-kpi-label">Đơn hợp lệ</div><div class="hms-kpi-val">${bookings.length} đơn</div></div></div>
@@ -474,19 +521,22 @@
                 <div class="hms-card-head"><h3>Doanh thu theo Hạng phòng</h3></div>
                 <table class="hms-table">
                     <thead><tr><th>Hạng phòng</th><th>Lượt phòng</th><th>Doanh thu</th></tr></thead>
-                    <tbody>${byRoomType.map(x => `<tr><td><strong>${esc(x.name)}</strong></td><td>${x.qty}</td><td><strong>${A.formatVnd(x.total)}</strong></td></tr>`).join('')}</tbody>
+                    <tbody>${byRoomType.length ? byRoomType.map(x => `<tr><td><strong>${esc(x.name)}</strong></td><td>${x.qty}</td><td><strong>${A.formatVnd(x.total)}</strong></td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;color:#64748b;padding:20px">Chưa có đơn đặt phòng nào trong khoảng thời gian này.</td></tr>'}</tbody>
                 </table>
             </div>
             <div class="hms-card">
                 <div class="hms-card-head"><h3>Doanh thu theo Kênh bán</h3></div>
                 <table class="hms-table">
                     <thead><tr><th>Kênh đặt phòng</th><th>Số đơn</th><th>Doanh thu</th></tr></thead>
-                    <tbody>${bySource.map(x => `<tr><td><strong>${esc(x.name)}</strong></td><td>${x.count}</td><td><strong>${A.formatVnd(x.total)}</strong></td></tr>`).join('')}</tbody>
+                    <tbody>${bySource.length ? bySource.map(x => `<tr><td><strong>${esc(x.name)}</strong></td><td>${x.count}</td><td><strong>${A.formatVnd(x.total)}</strong></td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;color:#64748b;padding:20px">Chưa có đơn đặt phòng nào trong khoảng thời gian này.</td></tr>'}</tbody>
                 </table>
             </div>
         </div>`;
 
         renderShell(session, 'revenue', 'Báo cáo Doanh thu', bodyHtml);
+        document.querySelectorAll('[data-rev-period]').forEach(btn => {
+            btn.addEventListener('click', () => renderRevenue(session, btn.getAttribute('data-rev-period')));
+        });
     }
 
     function renderFrontOffice(session) {
