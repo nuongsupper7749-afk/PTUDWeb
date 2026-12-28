@@ -1,0 +1,18 @@
+@model CongChua.Models.Phong
+@{
+    ViewData["Title"] = $"Chi tiết phòng {Model.SoPhong}";
+    var m = HamTienIch.ThongTinTrangThaiPhong(Model.TrangThai);
+}
+<div class="hms-card">
+    <div class="hms-card-head">
+        <h3>Phòng @Model.SoPhong — <span class="hms-badge @m.CssClass">@m.Label</span></h3>
+        <div class="hms-actions">
+            <a asp-action="ChinhSua" asp-route-id="@Model.MaPhong" class="btn-xs btn-navy">Chỉnh sửa</a>
+            <a asp-action="DanhSach" class="btn-xs btn-soft">← Danh sách phòng</a>
+        </div>
+    </div>
+    <p><strong>Tòa nhà / Tầng:</strong> @Model.ToaNha?.TenToaNha — @Model.Tang?.TenTang</p>
+    <p><strong>Hạng phòng:</strong> @Model.LoaiPhong?.TenLoaiPhong (@Model.LoaiPhong?.DienTich m² • @HamTienIch.DinhDangTienVnd(Model.LoaiPhong?.GiaCoBan ?? 0)/đêm)</p>
+    <p><strong>Nhân viên phụ trách:</strong> @(Model.NhanVienBuongPhong ?? "Chưa gán")</p>
+    <p><strong>Ghi chú:</strong> @(Model.GhiChu ?? "Không có")</p>
+</div>

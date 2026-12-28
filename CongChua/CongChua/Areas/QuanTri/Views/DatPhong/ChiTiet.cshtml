@@ -1,0 +1,94 @@
+@model CongChua.Models.DatPhong
+@{
+    ViewData["Title"] = $"Đơn đặt phòng {Model.MaCode}";
+    var st = HamTienIch.ThongTinTrangThaiDatPhong(Model.TrangThai);
+    var availRooms = ViewBag.AvailableRooms as List<CongChua.Models.Phong> ?? new();
+    var momoTxs = ViewBag.MoMoTransactions as List<CongChua.Models.GiaoDichThanhToan> ?? new();
+}
+<div class="hms-card">
+    <div class="hms-card-head">
+        <h3>Đơn @Model.MaCode — <span class="hms-badge @st.CssClass">@st.Label</span></h3>
+        <a asp-action="DanhSach" class="btn-xs btn-soft">← Quay lại danh sách</a>
+    </div>
+    <div class="hms-grid-2">
+        <div>
+            <p><strong>Khách hàng:</strong> @Model.KhachHang?.HoTen</p>
+            <p><strong>Email / SĐT:</strong> @Model.KhachHang?.Email • @Model.KhachHang?.SoDienThoai</p>
+            <p><strong>CCCD / Quốc tịch:</strong> @(Model.KhachHang?.SoGiayTo ?? "—") • @Model.KhachHang?.QuocTich</p>
+            <p><strong>Yêu cầu đặc biệt:</strong> @(Model.YeuCauDacBiet ?? "Không có")</p>
+        </div>
+        <div>
+            <p><strong>Lưu trú:</strong> @Model.NgayNhanPhong.ToString("dd/MM/yyyy") → @Model.NgayTraPhong.ToString("dd/MM/yyyy")</p>
+            <p><strong>Nguồn / Thanh toán:</strong> @Model.NguonDat • @Model.PhuongThucThanhToan</p>
+            <p><strong>Tiền phòng + Thuế (10%):</strong> @HamTienIch.DinhDangTienVnd(Model.TamTinh) + @HamTienIch.DinhDangTienVnd(Model.TienThue)</p>
+            <p><strong>Tổng cộng:</strong> <strong style="color:#001326;font-size:16px">@HamTienIch.DinhDangTienVnd(Model.TongTien)</strong></p>
+        </div>
+    </div>
+
+    <form asp-action="CapNhatTrangThai" method="post" style="margin-top:16px;padding-top:16px;border-top:1px solid #f0e9de" class="hms-form-row">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.MaDatPhong" />
+        <div class="hms-field">
+            <label>Gán phòng vật lý</label>
+            <select name="assignRoomId">
+                <option value="">— Giữ nguyên —</option>
+                @foreach (var r in availRooms)
+                {
+                    <option value="@r.MaPhong">@r.SoPhong — @r.LoaiPhong?.TenLoaiPhong (@HamTienIch.ThongTinTrangThaiPhong(r.TrangThai).Label)</option>
+                }
+            </select>
+        </div>
+        <div class="hms-field">
+            <label>Cập nhật trạng thái</label>
+            <select name="status">
+                @foreach (var s in new[] { "Pending", "Confirmed", "CheckedIn", "CheckedOut", "Cancelled" })
+                {
+                    <option value="@s" selected="@(Model.TrangThai == s)">@HamTienIch.ThongTinTrangThaiDatPhong(s).Label</option>
+                }
+            </select>
+        </div>
+        <div class="hms-field" style="display:flex;align-items:flex-end;gap:12px">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                <input type="checkbox" name="autoRefundMoMo" value="true" />
+                <span>Hoàn tiền MoMo nếu hủy đơn</span>
+            </label>
+            <button type="submit" class="btn-xs btn-navy" style="padding:9px 18px">Cập nhật đơn</button>
+        </div>
+    </form>
+
+    @if (momoTxs.Any())
+    {
+        <h4 style="margin-top:20px;margin-bottom:8px">Giao dịch Ví điện tử MoMo của đơn đặt phòng (@momoTxs.Count)</h4>
+        <table class="hms-table">
+            <thead><tr><th>Mã phiên (OrderId)</th><th>MoMo TransId</th><th>Số tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var tx in momoTxs)
+                {
+                    var tm = HamTienIch.ThongTinTrangThaiThanhToan(tx.TrangThai);
+                    <tr>
+                        <td><code>@tx.MaDonGiaoDich</code></td>
+                        <td><code>@(tx.MaGiaoDichCong ?? "—")</code></td>
+                        <td><strong>@HamTienIch.DinhDangTienVnd(tx.SoTien)</strong></td>
+                        <td><span class="hms-badge @tm.CssClass">@tm.Label</span></td>
+                        <td>
+                            @if (tx.TrangThai == "Completed")
+                            {
+                                <form asp-action="HoanTienMoMo" method="post" style="display:inline" onsubmit="return confirm('Gửi yêu cầu hoàn tiền sang Ví điện tử MoMo cho giao dịch này?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="transactionId" value="@tx.MaGiaoDichTT" />
+                                    <input type="hidden" name="bookingId" value="@Model.MaDatPhong" />
+                                    <input type="hidden" name="reason" value="Hoàn tiền hủy đặt phòng @Model.MaCode" />
+                                    <button type="submit" class="btn-xs btn-danger">Hoàn tiền qua MoMo</button>
+                                </form>
+                            }
+                            else if (tx.TrangThai == "Refunded")
+                            {
+                                <small>Đã hoàn • Mã: <code>@tx.MaGiaoDichHoan</code></small>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

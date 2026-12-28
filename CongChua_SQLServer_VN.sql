@@ -11,7 +11,8 @@ IF EXISTS (SELECT 1 FROM sys.tables WHERE name IN (
     N'Quyen', N'DonNhaHang', N'DanhGia', N'VaiTro', N'LoaiPhong', N'DichVu',
     N'NhaCungCap', N'NguoiDung', N'Tang', N'NhanVien', N'VaiTroQuyen', N'KhoVatTu',
     N'KhachHang', N'NguoiDungVaiTro', N'Phong', N'DatPhong', N'CongViecBuongPhong',
-    N'YeuCauBaoTri', N'DemDatPhong', N'ChiTietDatPhong', N'HoaDon', N'ThanhToan', N'GiaoDichThanhToan'
+    N'YeuCauBaoTri', N'DemDatPhong', N'ChiTietDatPhong', N'HoaDon', N'ThanhToan',
+    N'GiaoDichThanhToan', N'PhienTroChuyen', N'TinNhanTroChuyen'
 )) THROW 50001, N'Database da ton tai bang du lieu. Vui long dung database trong.', 1;
 
 CREATE TABLE [dbo].[ToaNha] (

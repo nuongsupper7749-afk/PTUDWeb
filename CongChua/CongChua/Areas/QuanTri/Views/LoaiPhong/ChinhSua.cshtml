@@ -1,0 +1,24 @@
+@model CongChua.Models.LoaiPhong
+@{ ViewData["Title"] = $"Sửa {Model.TenLoaiPhong}"; }
+<div class="hms-card" style="max-width:760px">
+    <div class="hms-card-head"><h3>Chỉnh sửa @Model.TenLoaiPhong</h3><a asp-action="DanhSach" class="btn-xs btn-soft">← Quay lại</a></div>
+    <form asp-action="ChinhSua" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MaLoaiPhong" />
+        <div class="hms-form-row">
+            <div class="hms-field"><label>Mã *</label><input asp-for="MaCode" required /></div>
+            <div class="hms-field"><label>Tên hạng phòng *</label><input asp-for="TenLoaiPhong" required /></div>
+            <div class="hms-field"><label>Phân khúc</label><input asp-for="PhanHang" /></div>
+            <div class="hms-field"><label>Giá cơ bản (VNĐ)</label><input asp-for="GiaCoBan" type="number" step="50000" required /></div>
+            <div class="hms-field"><label>Giá cuối tuần (VNĐ)</label><input asp-for="GiaCuoiTuan" type="number" step="50000" required /></div>
+            <div class="hms-field"><label>Diện tích (m²)</label><input asp-for="DienTich" type="number" /></div>
+            <div class="hms-field"><label>Số người lớn</label><input asp-for="SoNguoiLon" type="number" /></div>
+            <div class="hms-field"><label>Loại giường</label><input asp-for="LoaiGiuong" /></div>
+            <div class="hms-field"><label>Hướng nhìn</label><input asp-for="HuongNhin" /></div>
+            <div class="hms-field"><label>Đường dẫn ảnh</label><input asp-for="DuongDanAnh" /></div>
+        </div>
+        <div class="hms-field" style="margin-bottom:12px"><label>Mô tả ngắn</label><textarea asp-for="MoTaNgan" rows="2"></textarea></div>
+        <div class="hms-field" style="margin-bottom:12px"><label>Mô tả chi tiết</label><textarea asp-for="MoTa" rows="3"></textarea></div>
+        <button type="submit" class="btn-xs btn-navy" style="padding:9px 20px">Lưu thay đổi</button>
+    </form>
+</div>

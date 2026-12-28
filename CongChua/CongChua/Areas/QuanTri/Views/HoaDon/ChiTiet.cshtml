@@ -1,0 +1,105 @@
+@model CongChua.Models.HoaDon
+@{
+    ViewData["Title"] = $"Hóa đơn {Model.MaCode}";
+    var rem = Math.Max(0, Model.TongTien - Model.DaThanhToan);
+    var momoTxs = ViewBag.MoMoTransactions as List<CongChua.Models.GiaoDichThanhToan> ?? new();
+}
+<div class="hms-card">
+    <div class="hms-card-head">
+        <h3>Hóa đơn @Model.MaCode — Khách sạn Công Chúa 5★</h3>
+        <div class="hms-actions">
+            <button type="button" onclick="window.print()" class="btn-xs btn-soft"><i class="fa-solid fa-print"></i> In hóa đơn</button>
+            <a asp-action="DanhSach" class="btn-xs btn-soft">← Danh sách</a>
+        </div>
+    </div>
+    <div class="hms-grid-2">
+        <div>
+            <p><strong>Khách hàng:</strong> @Model.DatPhong?.KhachHang?.HoTen</p>
+            <p><strong>Mã đặt phòng:</strong> @Model.DatPhong?.MaCode</p>
+            <p><strong>Ngày xuất:</strong> @Model.NgayXuat.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+        <div>
+            <p><strong>Tiền phòng:</strong> @HamTienIch.DinhDangTienVnd(Model.TienPhong)</p>
+            <p><strong>Dịch vụ / F&amp;B:</strong> @HamTienIch.DinhDangTienVnd(Model.TienDichVu)</p>
+            <p><strong>Thuế (10%):</strong> @HamTienIch.DinhDangTienVnd(Model.TienThue)</p>
+            <p><strong>Tổng cộng / Còn nợ:</strong> <strong>@HamTienIch.DinhDangTienVnd(Model.TongTien)</strong> / <strong style="color:#b91c1c">@HamTienIch.DinhDangTienVnd(rem)</strong></p>
+        </div>
+    </div>
+
+    @if (rem > 0)
+    {
+        <form asp-action="GhiNhanThanhToan" method="post" style="margin-top:16px;padding-top:16px;border-top:1px solid #f0e9de" class="hms-form-row">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="invoiceId" value="@Model.MaHoaDon" />
+            <div class="hms-field"><label>Số tiền thu (VNĐ)</label><input name="amount" type="number" value="@rem" min="1000" required /></div>
+            <div class="hms-field"><label>Phương thức</label><select name="paymentMethod"><option>Chuyển khoản QR</option><option>Thẻ tín dụng Visa/Master</option><option>Tiền mặt</option></select></div>
+            <div class="hms-field"><label>Ghi chú</label><input name="notes" placeholder="Thu tất toán tại quầy" /></div>
+            <div class="hms-field" style="display:flex;align-items:flex-end"><button type="submit" class="btn-xs btn-gold" style="padding:9px 18px">Ghi nhận thanh toán</button></div>
+        </form>
+    }
+
+    <h4 style="margin-top:20px;margin-bottom:8px">Lịch sử giao dịch thanh toán (@Model.ThanhToans.Count)</h4>
+    <table class="hms-table">
+        <thead><tr><th>Mã giao dịch</th><th>Thời gian</th><th>Phương thức</th><th>Trạng thái</th><th>Số tiền</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+            @foreach (var p in Model.ThanhToans)
+            {
+                var pMeta = HamTienIch.ThongTinTrangThaiThanhToan(p.TrangThai);
+                <tr>
+                    <td>@p.MaGiaoDich</td>
+                    <td>@p.NgayThanhToan.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@p.PhuongThuc</td>
+                    <td><span class="hms-badge @pMeta.CssClass">@pMeta.Label</span></td>
+                    <td><strong>@HamTienIch.DinhDangTienVnd(p.SoTien)</strong></td>
+                    <td>@p.GhiChu</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (momoTxs.Any())
+    {
+        <h4 style="margin-top:24px;margin-bottom:8px">Đối soát giao dịch Ví điện tử MoMo (@momoTxs.Count)</h4>
+        <table class="hms-table">
+            <thead><tr><th>OrderId</th><th>MoMo TransId</th><th>Số tiền</th><th>Trạng thái</th><th>IPN</th><th>Thao tác với Ví MoMo</th></tr></thead>
+            <tbody>
+                @foreach (var tx in momoTxs)
+                {
+                    var tMeta = HamTienIch.ThongTinTrangThaiThanhToan(tx.TrangThai);
+                    <tr>
+                        <td><code>@tx.MaDonGiaoDich</code></td>
+                        <td><code>@(tx.MaGiaoDichCong ?? "—")</code></td>
+                        <td><strong>@HamTienIch.DinhDangTienVnd(tx.SoTien)</strong></td>
+                        <td><span class="hms-badge @tMeta.CssClass">@tMeta.Label</span></td>
+                        <td>@tx.SoLanNhanIPN lần</td>
+                        <td>
+                            @if (tx.TrangThai == "Pending")
+                            {
+                                <form asp-action="TraCuuMoMo" method="post" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="orderId" value="@tx.MaDonGiaoDich" />
+                                    <input type="hidden" name="invoiceId" value="@Model.MaHoaDon" />
+                                    <button type="submit" class="btn-xs btn-soft">Tra cứu MoMo</button>
+                                </form>
+                            }
+                            @if (tx.TrangThai == "Completed")
+                            {
+                                <form asp-action="HoanTienMoMo" method="post" style="display:inline" onsubmit="return confirm('Xác nhận gửi yêu cầu hoàn tiền sang Ví điện tử MoMo?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="transactionId" value="@tx.MaGiaoDichTT" />
+                                    <input type="hidden" name="invoiceId" value="@Model.MaHoaDon" />
+                                    <input type="hidden" name="reason" value="Hoàn tiền hóa đơn @Model.MaCode" />
+                                    <button type="submit" class="btn-xs btn-danger">Hoàn tiền MoMo</button>
+                                </form>
+                            }
+                            @if (tx.TrangThai == "Refunded")
+                            {
+                                <small>Mã hoàn: <code>@tx.MaGiaoDichHoan</code></small>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

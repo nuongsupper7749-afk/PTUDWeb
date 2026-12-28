@@ -1,6 +1,6 @@
 @{
-    var currentCtrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+    var currentCtrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "TrangChu";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "DanhSach";
     string NavClass(string ctrl, string? action = null)
     {
         var active = string.Equals(currentCtrl, ctrl, StringComparison.OrdinalIgnoreCase)
@@ -31,7 +31,7 @@
     <!-- Shared Sticky Header -->
     <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
         <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg h-20 flex items-center justify-between gap-gutter-md">
-            <a asp-area="" asp-controller="Home" asp-action="Index" class="flex items-center gap-3 shrink-0">
+            <a asp-area="" asp-controller="TrangChu" asp-action="DanhSach" class="flex items-center gap-3 shrink-0">
                 <img src="~/Admin/img/cong-chua-mark.svg" alt="Công Chúa" class="w-10 h-10 rounded-sm object-cover" />
                 <div class="flex flex-col">
                     <span class="font-headline text-title-md text-light-primary tracking-widest uppercase">Công Chúa</span>
@@ -40,21 +40,21 @@
             </a>
 
             <nav aria-label="Điều hướng chính" class="hidden xl:flex items-center gap-6">
-                <a asp-area="" asp-controller="Home" asp-action="Index" class="@NavClass("Home", "Index")">Trang chủ</a>
-                <a asp-area="" asp-controller="Home" asp-action="About" class="@NavClass("Home", "About")">Giới thiệu</a>
-                <a asp-area="" asp-controller="Room" asp-action="Index" class="@NavClass("Room")">Phòng nghỉ</a>
-                <a asp-area="" asp-controller="Service" asp-action="Dining" class="@NavClass("Service", "Dining")">Nhà hàng</a>
-                <a asp-area="" asp-controller="Service" asp-action="Facilities" class="@NavClass("Service", "Facilities")">Tiện ích</a>
-                <a asp-area="" asp-controller="Offer" asp-action="Index" class="@NavClass("Offer")">Ưu đãi</a>
-                <a asp-area="" asp-controller="Home" asp-action="Gallery" class="@NavClass("Home", "Gallery")">Thư viện</a>
-                <a asp-area="" asp-controller="News" asp-action="Index" class="@NavClass("News")">Tin tức</a>
-                <a asp-area="" asp-controller="Home" asp-action="Contact" class="@NavClass("Home", "Contact")">Liên hệ</a>
+                <a asp-area="" asp-controller="TrangChu" asp-action="DanhSach" class="@NavClass("TrangChu", "DanhSach")">Trang chủ</a>
+                <a asp-area="" asp-controller="TrangChu" asp-action="GioiThieu" class="@NavClass("TrangChu", "GioiThieu")">Giới thiệu</a>
+                <a asp-area="" asp-controller="Phong" asp-action="DanhSach" class="@NavClass("Phong")">Phòng nghỉ</a>
+                <a asp-area="" asp-controller="DichVu" asp-action="AmThuc" class="@NavClass("DichVu", "AmThuc")">Nhà hàng</a>
+                <a asp-area="" asp-controller="DichVu" asp-action="TienIch" class="@NavClass("DichVu", "TienIch")">Tiện ích</a>
+                <a asp-area="" asp-controller="UuDai" asp-action="DanhSach" class="@NavClass("UuDai")">Ưu đãi</a>
+                <a asp-area="" asp-controller="TrangChu" asp-action="ThuVienAnh" class="@NavClass("TrangChu", "ThuVienAnh")">Thư viện</a>
+                <a asp-area="" asp-controller="TinTuc" asp-action="DanhSach" class="@NavClass("TinTuc")">Tin tức</a>
+                <a asp-area="" asp-controller="TrangChu" asp-action="LienHe" class="@NavClass("TrangChu", "LienHe")">Liên hệ</a>
             </nav>
 
             <div class="flex items-center gap-3 shrink-0">
                 @if (isStaff)
                 {
-                    <a asp-area="Admin" asp-controller="Home" asp-action="Index"
+                    <a asp-area="QuanTri" asp-controller="TrangChu" asp-action="DanhSach"
                        class="hidden md:inline-flex items-center gap-1.5 font-label text-label-md text-light-secondary border border-light-secondary rounded-sm px-3 py-1.5 hover:bg-light-secondary hover:text-white transition-colors">
                         <span class="material-symbols-outlined text-title-sm">admin_panel_settings</span>
                         <span>Quản trị</span>
@@ -62,7 +62,7 @@
                 }
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a asp-area="" asp-controller="Account" asp-action="Profile"
+                    <a asp-area="" asp-controller="TaiKhoan" asp-action="HoSo"
                        class="hidden md:inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary hover:text-light-secondary px-2 py-1.5">
                         <span class="material-symbols-outlined text-title-md">account_circle</span>
                         <span>@(User.FindFirst("FullName")?.Value ?? User.Identity.Name)</span>
@@ -70,13 +70,13 @@
                 }
                 else
                 {
-                    <a asp-area="" asp-controller="Account" asp-action="Login"
+                    <a asp-area="" asp-controller="TaiKhoan" asp-action="DangNhap"
                        class="hidden md:inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface-variant hover:text-light-primary px-2 py-1.5">
                         <span class="material-symbols-outlined text-title-md">person</span>
                         <span>Tài khoản</span>
                     </a>
                 }
-                <a asp-area="" asp-controller="Booking" asp-action="Index"
+                <a asp-area="" asp-controller="DatPhong" asp-action="DanhSach"
                    class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 bg-light-primary text-light-on-primary rounded-sm hover:bg-light-primary-container transition-colors duration-state-change">
                     <span class="font-label text-label-lg uppercase tracking-wider">Đặt phòng ngay</span>
                 </a>
@@ -90,18 +90,18 @@
 
         <div id="mobile-menu" class="hidden xl:hidden bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-5">
             <nav aria-label="Điều hướng di động" class="flex flex-col gap-3">
-                <a asp-area="" asp-controller="Home" asp-action="Index" class="font-label text-label-lg text-light-primary py-1">Trang chủ</a>
-                <a asp-area="" asp-controller="Home" asp-action="About" class="font-label text-label-lg text-light-on-surface-variant py-1">Giới thiệu</a>
-                <a asp-area="" asp-controller="Room" asp-action="Index" class="font-label text-label-lg text-light-on-surface-variant py-1">Phòng nghỉ</a>
-                <a asp-area="" asp-controller="Service" asp-action="Dining" class="font-label text-label-lg text-light-on-surface-variant py-1">Nhà hàng</a>
-                <a asp-area="" asp-controller="Service" asp-action="Facilities" class="font-label text-label-lg text-light-on-surface-variant py-1">Tiện ích</a>
-                <a asp-area="" asp-controller="Offer" asp-action="Index" class="font-label text-label-lg text-light-on-surface-variant py-1">Ưu đãi</a>
-                <a asp-area="" asp-controller="Home" asp-action="Gallery" class="font-label text-label-lg text-light-on-surface-variant py-1">Thư viện</a>
-                <a asp-area="" asp-controller="News" asp-action="Index" class="font-label text-label-lg text-light-on-surface-variant py-1">Tin tức</a>
-                <a asp-area="" asp-controller="Home" asp-action="Contact" class="font-label text-label-lg text-light-on-surface-variant py-1">Liên hệ</a>
-                <a asp-area="" asp-controller="Account" asp-action="@(User.Identity?.IsAuthenticated == true ? "Profile" : "Login")" class="font-label text-label-lg text-light-on-surface-variant py-1">Tài khoản</a>
-                <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="font-label text-label-lg text-light-secondary py-1">Cổng quản trị HMS</a>
-                <a asp-area="" asp-controller="Booking" asp-action="Index" class="mt-2 w-full inline-flex items-center justify-center px-5 py-3 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider">Đặt phòng ngay</a>
+                <a asp-area="" asp-controller="TrangChu" asp-action="DanhSach" class="font-label text-label-lg text-light-primary py-1">Trang chủ</a>
+                <a asp-area="" asp-controller="TrangChu" asp-action="GioiThieu" class="font-label text-label-lg text-light-on-surface-variant py-1">Giới thiệu</a>
+                <a asp-area="" asp-controller="Phong" asp-action="DanhSach" class="font-label text-label-lg text-light-on-surface-variant py-1">Phòng nghỉ</a>
+                <a asp-area="" asp-controller="DichVu" asp-action="AmThuc" class="font-label text-label-lg text-light-on-surface-variant py-1">Nhà hàng</a>
+                <a asp-area="" asp-controller="DichVu" asp-action="TienIch" class="font-label text-label-lg text-light-on-surface-variant py-1">Tiện ích</a>
+                <a asp-area="" asp-controller="UuDai" asp-action="DanhSach" class="font-label text-label-lg text-light-on-surface-variant py-1">Ưu đãi</a>
+                <a asp-area="" asp-controller="TrangChu" asp-action="ThuVienAnh" class="font-label text-label-lg text-light-on-surface-variant py-1">Thư viện</a>
+                <a asp-area="" asp-controller="TinTuc" asp-action="DanhSach" class="font-label text-label-lg text-light-on-surface-variant py-1">Tin tức</a>
+                <a asp-area="" asp-controller="TrangChu" asp-action="LienHe" class="font-label text-label-lg text-light-on-surface-variant py-1">Liên hệ</a>
+                <a asp-area="" asp-controller="TaiKhoan" asp-action="@(User.Identity?.IsAuthenticated == true ? "HoSo" : "DangNhap")" class="font-label text-label-lg text-light-on-surface-variant py-1">Tài khoản</a>
+                <a asp-area="QuanTri" asp-controller="TrangChu" asp-action="DanhSach" class="font-label text-label-lg text-light-secondary py-1">Cổng quản trị HMS</a>
+                <a asp-area="" asp-controller="DatPhong" asp-action="DanhSach" class="mt-2 w-full inline-flex items-center justify-center px-5 py-3 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg uppercase tracking-wider">Đặt phòng ngay</a>
             </nav>
         </div>
     </header>
@@ -146,29 +146,29 @@
             <div class="lg:col-span-3 flex flex-col gap-3">
                 <h3 class="font-label text-label-lg text-light-secondary-container uppercase tracking-wider">Khám phá</h3>
                 <nav class="flex flex-col gap-2 font-body text-body-sm text-light-inverse-on-surface">
-                    <a asp-area="" asp-controller="Home" asp-action="About" class="hover:text-light-secondary-container">Giới thiệu</a>
-                    <a asp-area="" asp-controller="Room" asp-action="Index" class="hover:text-light-secondary-container">Phòng nghỉ &amp; Suite</a>
-                    <a asp-area="" asp-controller="Service" asp-action="Dining" class="hover:text-light-secondary-container">Nhà hàng &amp; Lounge</a>
-                    <a asp-area="" asp-controller="Service" asp-action="Facilities" class="hover:text-light-secondary-container">Hồ bơi &amp; Công Chúa Spa</a>
-                    <a asp-area="" asp-controller="Offer" asp-action="Index" class="hover:text-light-secondary-container">Ưu đãi đặc quyền</a>
+                    <a asp-area="" asp-controller="TrangChu" asp-action="GioiThieu" class="hover:text-light-secondary-container">Giới thiệu</a>
+                    <a asp-area="" asp-controller="Phong" asp-action="DanhSach" class="hover:text-light-secondary-container">Phòng nghỉ &amp; Suite</a>
+                    <a asp-area="" asp-controller="DichVu" asp-action="AmThuc" class="hover:text-light-secondary-container">Nhà hàng &amp; Lounge</a>
+                    <a asp-area="" asp-controller="DichVu" asp-action="TienIch" class="hover:text-light-secondary-container">Hồ bơi &amp; Công Chúa Spa</a>
+                    <a asp-area="" asp-controller="UuDai" asp-action="DanhSach" class="hover:text-light-secondary-container">Ưu đãi đặc quyền</a>
                 </nav>
             </div>
 
             <div class="lg:col-span-3 flex flex-col gap-3">
                 <h3 class="font-label text-label-lg text-light-secondary-container uppercase tracking-wider">Hỗ trợ khách hàng</h3>
                 <nav class="flex flex-col gap-2 font-body text-body-sm text-light-inverse-on-surface">
-                    <a asp-area="" asp-controller="Home" asp-action="Reviews" class="hover:text-light-secondary-container">Đánh giá từ khách lưu trú</a>
-                    <a asp-area="" asp-controller="News" asp-action="Index" class="hover:text-light-secondary-container">Tin tức &amp; Cẩm nang</a>
-                    <a asp-area="" asp-controller="Home" asp-action="Faq" class="hover:text-light-secondary-container">Câu hỏi thường gặp (FAQ)</a>
-                    <a asp-area="" asp-controller="Home" asp-action="Policies" class="hover:text-light-secondary-container">Chính sách lưu trú</a>
-                    <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="hover:text-light-secondary-container">Cổng quản trị nhân viên (HMS)</a>
+                    <a asp-area="" asp-controller="TrangChu" asp-action="DanhGia" class="hover:text-light-secondary-container">Đánh giá từ khách lưu trú</a>
+                    <a asp-area="" asp-controller="TinTuc" asp-action="DanhSach" class="hover:text-light-secondary-container">Tin tức &amp; Cẩm nang</a>
+                    <a asp-area="" asp-controller="TrangChu" asp-action="CauHoiThuongGap" class="hover:text-light-secondary-container">Câu hỏi thường gặp (FAQ)</a>
+                    <a asp-area="" asp-controller="TrangChu" asp-action="ChinhSach" class="hover:text-light-secondary-container">Chính sách lưu trú</a>
+                    <a asp-area="QuanTri" asp-controller="TrangChu" asp-action="DanhSach" class="hover:text-light-secondary-container">Cổng quản trị nhân viên (HMS)</a>
                 </nav>
             </div>
 
             <div class="lg:col-span-2 flex flex-col gap-3">
                 <h3 class="font-label text-label-lg text-light-secondary-container uppercase tracking-wider">Nhận ưu đãi</h3>
                 <p class="font-body text-body-sm text-light-inverse-on-surface">Đăng ký đặt phòng trực tiếp để nhận ưu đãi thành viên Công Chúa.</p>
-                <a asp-area="" asp-controller="Booking" asp-action="Index"
+                <a asp-area="" asp-controller="DatPhong" asp-action="DanhSach"
                    class="inline-flex items-center justify-center px-4 py-2.5 bg-light-secondary text-light-on-secondary rounded-sm font-label text-label-md uppercase tracking-wider hover:opacity-90">
                     Đặt phòng ngay
                 </a>
@@ -178,16 +178,16 @@
             <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-5 flex flex-col sm:flex-row items-center justify-between gap-3 font-body text-body-sm text-light-inverse-on-surface/80">
                 <span>© 2026 Khách sạn Công Chúa 5★ • Thành phố Vinh, Nghệ An</span>
                 <div class="flex gap-5">
-                    <a asp-area="" asp-controller="Home" asp-action="Policies" class="hover:text-light-secondary-container">Chính sách</a>
-                    <a asp-area="" asp-controller="Home" asp-action="Faq" class="hover:text-light-secondary-container">FAQ</a>
-                    <a asp-area="" asp-controller="Home" asp-action="Contact" class="hover:text-light-secondary-container">Liên hệ</a>
+                    <a asp-area="" asp-controller="TrangChu" asp-action="ChinhSach" class="hover:text-light-secondary-container">Chính sách</a>
+                    <a asp-area="" asp-controller="TrangChu" asp-action="CauHoiThuongGap" class="hover:text-light-secondary-container">FAQ</a>
+                    <a asp-area="" asp-controller="TrangChu" asp-action="LienHe" class="hover:text-light-secondary-container">Liên hệ</a>
                 </div>
             </div>
         </div>
     </footer>
 </div>
 
-<partial name="_ChatWidget" />
+<partial name="_HopThoaiTroChuyen" />
 <script src="~/assets/js/main.js"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
